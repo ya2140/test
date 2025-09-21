@@ -1,0 +1,596 @@
+body {
+  font-family: "Be Vietnam Pro", "Noto Sans", sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #fafafa;
+}
+
+.layout-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #fafafa;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 2.5rem;
+  border-bottom: 1px solid #eeeeed;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: #151514;
+}
+
+.header-logo h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.header-nav {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  gap: 2rem;
+  align-items: center;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2.25rem;
+}
+
+.nav-link {
+  color: #151514;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.user-button {
+  display: flex;
+  min-width: 84px;
+  max-width: 480px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 9999px;
+  height: 2.5rem;
+  padding: 0 1rem;
+  background-color: #b8b8b1;
+  color: #151514;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  border: none;
+}
+
+.user-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.editor-container {
+  display: flex;
+  flex-direction: row;
+  gap: 48px;
+}
+
+.editor-content-left {
+  flex: 0 0 280px;
+  min-width: 240px;
+}
+
+.editor-content-right {
+  flex: 1 1 0%;
+}
+
+.editor-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.editor-title {
+  color: #151514;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  min-width: 18rem;
+}
+
+.search-container {
+  padding: 0.75rem 1rem;
+}
+
+.search-input {
+  display: flex;
+  flex-direction: column;
+  min-width: 10rem;
+  height: 3rem;
+  width: 100%;
+}
+
+.search-wrapper {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  align-items: stretch;
+  border-radius: 0.75rem;
+  height: 100%;
+}
+
+.search-icon {
+  display: flex;
+  border: none;
+  background-color: #eeeeed;
+  align-items: center;
+  justify-content: center;
+  padding-left: 1rem;
+  border-top-left-radius: 0.75rem;
+  border-bottom-left-radius: 0.75rem;
+  color: #757570;
+}
+
+.search-field {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  color: #151514;
+  border: none;
+  background-color: #eeeeed;
+  padding: 0 1rem;
+  padding-left: 0.5rem;
+  height: 100%;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.search-field:focus {
+  outline: none;
+}
+
+.search-field::placeholder {
+  color: #757570;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  position: relative;
+  z-index: 10;
+}
+
+.toolbar-left {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tool-button {
+  padding: 0.5rem;
+  color: #151514;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.help-button {
+  display: flex;
+  max-width: 480px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 9999px;
+  height: 2.5rem;
+  background-color: #b8b8b1;
+  color: #151514;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  min-width: 0;
+  padding: 0 1rem;
+  border: none;
+}
+
+.image-container {
+  padding: 1rem;
+  position: relative;
+}
+
+/* =============================
+   畫布區域專用樣式 (editor.css)
+   ============================= */
+
+/* 畫布外層容器，負責定位與背景色（灰色） */
+#canvas-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #e0e0e0;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Konva 畫布容器，讓畫布有圓角與陰影 */
+.canvas-wrapper {
+  background: #e5e7eb;
+  min-height: 500px;
+  border-radius: 18px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* 拖曳圖片到畫布時的提示效果 */
+#canvas-container.dragover {
+    border: 2px dashed #4CAF50;
+}
+
+.adjustments {
+  padding: 1rem;
+}
+
+.adjustments-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding: 0 1rem;
+}
+
+.adjustment-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: #fafafa;
+  padding: 0.625rem 0;
+  text-align: center;
+  width: 5rem;
+}
+
+.adjustment-icon {
+  border-radius: 9999px;
+  background-color: #eeeeed;
+  padding: 0.625rem;
+}
+
+.adjustment-label {
+  color: #151514;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.save-container {
+  display: flex;
+  padding: 0.75rem 1rem;
+  justify-content: flex-end;
+}
+
+.save-button {
+  display: flex;
+  min-width: 84px;
+  max-width: 480px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 9999px;
+  height: 2.5rem;
+  padding: 0 1rem;
+  background-color: #b8b8b1;
+  color: #151514;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  border: none;
+}
+
+/* 工作區域樣式 */
+.workspace {
+    display: flex;
+    width: 100%;
+    height: calc(100vh - 40px);
+    padding: 20px;
+    gap: 20px;
+}
+
+/* 生成器區域樣式 */
+.generator-section {
+    width: 400px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/* 編輯器區域樣式 */
+.editor-section {
+    flex: 1;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.editor-container {
+    flex: 1;
+    padding: 20px;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+    margin-left: 20px;
+    min-height: 600px;
+}
+
+#image-container {
+    width: 1200px;
+    height: 800px;
+    background-color: white;
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+}
+
+/* 生成的圖片樣式 */
+.image-result {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.image-grid .image-container {
+    position: relative;
+    padding-top: 75%;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.image-grid .image-container img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    cursor: move;
+    transition: transform 0.2s ease;
+    padding: 5px;
+}
+
+.image-grid .image-container .error-message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #ff4444;
+    text-align: center;
+    padding: 10px;
+}
+
+.image-card {
+    position: relative;
+    cursor: move;
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.image-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.image-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+}
+
+/* 右鍵選單樣式 */
+#context-menu {
+    position: fixed;
+    z-index: 1000;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+    min-width: 120px;
+    padding: 5px 0;
+}
+
+#context-menu div {
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#context-menu div:hover {
+    background-color: #f0f0f0;
+}
+
+/* 拖放相關樣式 */
+.dragging {
+    opacity: 0.5;
+}
+
+/* 選中效果 */
+.selected {
+    border: 2px solid #007bff;
+    box-shadow: 0 0 10px rgba(0, 123, 255, 0.3);
+}
+
+/* 編輯器相關樣式 */
+#image-list-container {
+    margin-top: 20px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+#image-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 10px;
+    background: #f5f5f5;
+    border-radius: 5px;
+}
+
+#image-list img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 4px;
+    transition: transform 0.2s;
+}
+
+#image-list img:hover {
+    transform: scale(1.05);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.upload-btn {
+    margin-top: 10px;
+    padding: 8px 16px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.upload-btn:hover {
+    background-color: #45a049;
+}
+
+/* 響應式設計 */
+@media (max-width: 768px) {
+    .workspace {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .generator-section {
+        width: 100%;
+    }
+
+    .editor-container {
+        margin-left: 0;
+        margin-top: 20px;
+    }
+
+    #image-container {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16/9;
+    }
+}
+
+@media (max-width: 480px) {
+    .workspace {
+        padding: 10px;
+    }
+
+    .editor-container {
+        padding: 10px;
+    }
+
+    #canvas-container {
+        margin: 10px;
+    }
+}
+
+.tab-bar {
+  display: flex;
+  flex-direction: row;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 10;
+}
+.tab-btn {
+  flex: 1;
+  padding: 10px 0;
+  background: none;
+  border: none;
+  font-weight: 500;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: border 0.2s;
+}
+.tab-btn.active {
+  border-bottom: 2px solid #222;
+  color: #222;
+}
+.tab-content {
+  padding: 8px 0;
+}
+.tab-panel {
+  display: none;
+}
+.tab-panel.active {
+  display: block;
+}
+
+.canvas-placeholder {
+  color: #111;
+  font-size: 2rem;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0.85;
+  background: none;
+} 

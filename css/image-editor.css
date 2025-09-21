@@ -1,0 +1,49 @@
+/* 來自圖片編輯.html 的 CSS 樣式 */
+/* =============================
+   通用與版面配置樣式 (style.css)
+   ============================= */
+
+/* 主工作區域：左右分欄 */
+.workspace {
+    display: flex;
+    width: 100%;
+    height: calc(100vh - 40px);
+    padding: 20px;
+    gap: 20px;
+}
+/* 響應式設計 */
+@media (max-width: 768px) {
+    .workspace {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .generator-section {
+        width: 100%;
+    }
+
+    .editor-container {
+        margin-left: 0;
+        margin-top: 20px;
+    }
+
+    #image-container {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16/9;
+    }
+}
+
+@media (max-width: 480px) {
+    .workspace {
+        padding: 10px;
+    }
+
+    .editor-container {
+        padding: 10px;
+    }
+
+    #canvas-container {
+        margin: 10px;
+    }
+} 

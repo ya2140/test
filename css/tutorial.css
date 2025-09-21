@@ -1,0 +1,228 @@
+/* 教學頁面樣式 */
+body {
+    font-family: "Be Vietnam Pro", "Noto Sans", sans-serif;
+}
+
+.layout-container {
+    display: flex;
+    height: 100%;
+    flex-grow: 1;
+    flex-direction: column;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    white-space: nowrap;
+    border-bottom: 1px solid #eeeeed;
+    padding: 0.75rem 2.5rem;
+}
+
+.header-logo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #151514;
+}
+
+.header-logo h2 {
+    color: #151514;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+}
+
+.header-nav {
+    display: flex;
+    flex: 1;
+    justify-content: flex-end;
+    gap: 2rem;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2.25rem;
+}
+
+.nav-link {
+    color: #151514;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: normal;
+    text-decoration: none;
+}
+
+.user-button {
+    display: flex;
+    min-width: 84px;
+    max-width: 480px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 9999px;
+    height: 2.5rem;
+    padding: 0 1rem;
+    background-color: #eeeeed;
+    color: #151514;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: normal;
+    letter-spacing: 0.015em;
+}
+
+.user-avatar {
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    width: 2.5rem;
+    height: 2.5rem;
+}
+
+.tutorial-container {
+    padding: 0 10rem;
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+}
+
+.tutorial-content {
+    display: flex;
+    flex-direction: column;
+    max-width: 960px;
+    flex: 1;
+}
+
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 1rem;
+}
+
+.breadcrumb-link {
+    color: #757570;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: normal;
+    text-decoration: none;
+}
+
+.breadcrumb-current {
+    color: #151514;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: normal;
+}
+
+.tutorial-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem;
+}
+
+.tutorial-title {
+    color: #151514;
+    letter-spacing: -0.015em;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    min-width: 18rem;
+}
+
+.section-title {
+    color: #151514;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    padding: 0 1rem;
+    padding-bottom: 0.75rem;
+    padding-top: 1.25rem;
+}
+
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+    gap: 0.75rem;
+    padding: 1rem;
+}
+
+.step-card {
+    display: flex;
+    flex: 1;
+    gap: 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid #dcdcdb;
+    background-color: #fafafa;
+    padding: 1rem;
+    flex-direction: column;
+}
+
+.step-icon {
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    aspect-ratio: 1;
+    border-radius: 0.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+}
+
+.step-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.step-title {
+    color: #151514;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.step-description {
+    color: #757570;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: normal;
+}
+
+.start-button {
+    display: flex;
+    min-width: 84px;
+    max-width: 480px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 9999px;
+    height: 2.5rem;
+    padding: 0 1rem;
+    background-color: #b8b8b1;
+    color: #151514;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: normal;
+    letter-spacing: 0.015em;
+    text-decoration: none;
+}
+
+@media (min-width: 480px) {
+    .start-button {
+        height: 3rem;
+        padding: 0 1.25rem;
+        font-size: 1rem;
+    }
+} 
