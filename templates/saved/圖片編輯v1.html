@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&amp;family=Be+Vietnam+Pro%3Awght%40400%3B500%3B700%3B900&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
+    />
+    <title>AI圖像編輯器</title>
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+    <script src="https://unpkg.com/konva@8.4.3/konva.min.js"></script>
+    <script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/editor.css') }}" />
+  </head>
+  <body>
+    <div class="layout-container">
+      <div class="editor-container">
+        <div class="editor-content-left">
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="ai">AI物件生成</button>
+            <button class="tab-btn" data-tab="assets">素材</button>
+            <button class="tab-btn" data-tab="history">檔案</button>
+          </div>
+          <div class="tab-content">
+            <div class="tab-panel active" id="tab-ai">
+              <form id="ai-generate-form" style="display: flex; flex-direction: column; gap: 1rem; padding: 1rem 0;">
+                <label for="ai-generate-textarea" style="font-size:1em;color:#222;margin-bottom:6px;">輸入提示詞</label>
+                <textarea id="ai-generate-textarea" placeholder="請輸入要生成的文字..." style="height:120px;font-size:1.1em;width:100%;border-radius:6px;border:1px solid #d0d0d0;padding:10px;background:#fafafa;color:#222;resize:none;overflow-y:auto;box-sizing:border-box;"></textarea>
+                <div id="param-setting-block" style="margin: 10px 0 0 0; padding: 15px; background: #f8f8f8; border-radius: 6px; border: 1px solid #e0e0e0;">
+                  <div id="param-setting" style="display: flex; align-items: center; gap: 18px; justify-content: space-between;">
+                    <div style="display: flex; flex-direction: column; align-items: flex-start;">
+                      <label for="ai-generate-detail-select" style="font-size:0.9em;color:#666;">細緻度</label>
+                      <select id="ai-generate-detail-select" style="margin-top:4px; padding:4px 8px; border-radius:4px; border:1px solid #ccc;">
+                        <option value="low">低</option>
+                        <option value="medium" selected>中</option>
+                        <option value="high">高</option>
+                      </select>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: flex-start;">
+                      <label for="ai-generate-num-select" style="font-size:0.9em;color:#666;">生成數量</label>
+                      <select id="ai-generate-num-select" style="margin-top:4px; padding:4px 8px; border-radius:4px; border:1px solid #ccc;">
+                        <option value="1">1張</option>
+                        <option value="2" selected>2張</option>
+                        <option value="3">3張</option>
+                        <option value="4">4張</option>
+                        <option value="5">5張</option>
+                      </select>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: flex-start;">
+                      <label for="ai-generate-size-select" style="font-size:0.9em;color:#666;">物件大小</label>
+                      <select id="ai-generate-size-select" style="margin-top:4px; padding:4px 8px; border-radius:4px; border:1px solid #ccc;">
+                        <option value="360">360x360</option>
+                        <option value="512" selected>512x512</option>
+                        <option value="1024">1024x1024</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div style="margin-top: 12px; display: flex; align-items: center; gap: 8px;">
+                    <input type="checkbox" id="ai-generate-add-detail" checked style="margin:0;">
+                    <label for="ai-generate-add-detail" style="font-size:0.9em;color:#666;margin:0;">添加詳細描述</label>
+                  </div>
+                </div>
+                <button type="submit" class="start-button" style="margin-top: 0.5rem;">產生物件</button>
+                <div style="margin-top:16px;">
+                  <input type="file" id="ai-upload-img" accept="image/*" style="display:none;">
+                  <button id="ai-upload-btn" type="button" style="width:100%;background:#eee;color:#222;border:none;border-radius:6px;padding:10px 0;font-size:1em;cursor:pointer;">上傳物件</button>
+                </div>
+              </form>
+              <div style="font-size:1.05em;font-weight:bold;margin-bottom:6px;">物件區</div>
+              <div class="image-preview" id="ai-image-preview" style="width:100%;height:220px;background:#f5f5f5;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:1.2em;border:1px solid #e0e0e0;box-shadow:none;overflow:hidden;margin-top:18px;">
+                <span>物件預覽區</span>
+              </div>
+              <div class="ai-side-image-list-wrapper" style="width:100%;display:flex;flex-direction:column;align-items:center;margin-top:10px;">
+                <div class="ai-side-image-list" id="ai-side-image-list" style="width:100%;min-height:60px;display:flex;flex-direction:row;align-items:center;gap:12px;overflow-x:auto;padding:8px 0;"></div>
+              </div>
+            </div>
+            <div class="tab-panel" id="tab-assets">
+              <div id="assets-list" style="display:flex;flex-wrap:wrap;gap:16px;padding:10px 0;"></div>
+            </div>
+            <div class="tab-panel" id="tab-history">
+              <p>這裡顯示帳號已有圖片</p>
+            </div>
+          </div>
+        </div>
+        <div class="editor-content-right">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="tool-button" id="select-btn" title="選取">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M3 2v2h2.59l3.7 7.59-1.35 2.44A1.992 1.992 0 0 0 8 16a2 2 0 1 0 2-2c-.22 0-.42.04-.62.09l1.35-2.44 7.59 3.7V21h2v-2.59l-3.7-7.59 1.35-2.44A1.992 1.992 0 0 0 16 8a2 2 0 1 0-2 2c.22 0 .42-.04.62-.09l-1.35 2.44-7.59-3.7V3H3z"></path>
+                </svg>
+              </button>
+              <button class="tool-button" id="move-btn" title="移動">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M13 7h-2v4H7v2h4v4h2v-4h4v-2h-4z"></path>
+                </svg>
+              </button>
+              <button class="tool-button" id="zoom-in-btn" title="放大鏡">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M10 2a8 8 0 105.293 14.293l4.707 4.707a1 1 0 001.414-1.414l-4.707-4.707A8 8 0 0010 2zm0 2a6 6 0 110 12A6 6 0 0110 4zm1 3a1 1 0 00-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"/>
+                </svg>
+              </button>
+              <button class="tool-button" id="zoom-out-btn" title="縮小">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M10 2a8 8 0 105.293 14.293l4.707 4.707a1 1 0 001.414-1.414l-4.707-4.707A8 8 0 0010 2zm0 2a6 6 0 110 12A6 6 0 0110 4zm-3 5a1 1 0 100 2h6a1 1 0 100-2H7z"/>
+                </svg>
+              </button>
+              <button class="tool-button" id="rotate-btn" title="旋轉">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2v2a8 8 0 1 1-8 8H2C2 6.48 6.48 2 12 2zm1 7h-2v5h5v-2h-3z"/>
+                </svg>
+              </button>
+              <button class="tool-button" id="flip-btn" title="水平翻轉">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M21 17v-2h-8V7h8V5l4 4-4 4zm-2 2H5v-2h14v2zm0-4H5v-2h14v2zm0-4H5V9h14v2zm0-4H5V5h14v2z"/>
+                </svg>
+              </button>
+              <button class="tool-button" id="delete-btn" title="刪除">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zm3.46-7.12l1.41-1.41L12 10.59l1.12-1.12 1.41 1.41L13.41 12l1.12 1.12-1.41 1.41L12 13.41l-1.12 1.12-1.41-1.41L10.59 12l-1.13-1.12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                </svg>
+              </button>
+              <button class="tool-button" id="download-btn" title="下載圖片">
+                <div class="text-[#151514]" data-icon="Download" data-size="24px" data-weight="regular">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                    <path d="M240,136v64a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V136a16,16,0,0,1,16-16H72a8,8,0,0,1,0,16H32v64H224V136H184a8,8,0,0,1,0-16h40A16,16,0,0,1,240,136Zm-117.66-2.34a8,8,0,0,0,11.32,0l48-48a8,8,0,0,0-11.32-11.32L136,108.69V24a8,8,0,0,0-16,0v84.69L85.66,74.34A8,8,0,0,0,74.34,85.66ZM200,168a12,12,0,1,0-12,12A12,12,0,0,0,200,168Z"></path>
+                  </svg>
+                </div>
+              </button>
+              <button class="tool-button" id="zoom-reset-btn" title="復原">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 5V2L7 7l5 5V8c3.31 0 6 2.69 6 6a6 6 0 11-6-6z"/>
+                </svg>
+              </button>
+              <button class="tool-button" id="zoom-undo-btn" title="回到上一步">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 5v2a7 7 0 11-7 7H3a9 9 0 109-9z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div id="canvas-container">
+            <div id="editorCanvas" class="canvas-wrapper">
+              <div class="canvas-placeholder">
+                請上傳圖片
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 教學引導系統 -->
+    <button class="tutorial-btn" onclick="startTutorial()" style="position:fixed;top:20px;right:20px;background:#222;color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:14px;cursor:pointer;z-index:9998;">開始介紹</button>
+    <div class="tutorial-overlay" id="tutorialOverlay" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.8);z-index:9999;display:none;cursor:pointer;">
+      <div class="tutorial-highlight" id="tutorialHighlight" style="position:absolute;border:3px solid #4a90e2;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,0.8);z-index:10000;pointer-events:none;background:rgba(74,144,226,0.1);"></div>
+      <div class="tutorial-text" id="tutorialText" style="position:fixed;top:20px;left:20px;background:#000;color:#fff;padding:15px 20px;border-radius:8px;font-size:16px;max-width:300px;z-index:10001;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,0.3);"></div>
+    </div>
+  </body>
+  <script>
+    // 教學引導系統 for 圖片編輯介面
+    const tutorialSteps = [
+      {
+        element: '.tab-bar',
+        text: '這裡可以切換不同的功能分頁，例如AI生圖、圖片、素材、檔案。'
+      },
+      {
+        element: '#upload-image-btn',
+        text: '點擊這裡可以上傳你想編輯的圖片。'
+      },
+      {
+        element: '#canvas-container',
+        text: '這裡是圖片編輯區，可以拖曳、放大、縮小、移動物件。'
+      },
+      {
+        element: '.toolbar',
+        text: '這裡有各種工具按鈕，包含放大、縮小、復原、下載等功能。'
+      }
+    ];
+    let currentStep = 0;
+    let tutorialShown = localStorage.getItem('editorTutorialShown') === 'true';
+    function startTutorial() {
+      currentStep = 0;
+      showTutorialStep();
+    }
+    function showTutorialStep() {
+      if (currentStep >= tutorialSteps.length) {
+        endTutorial();
+        return;
+      }
+      const step = tutorialSteps[currentStep];
+      const element = document.querySelector(step.element);
+      if (!element) {
+        currentStep++;
+        showTutorialStep();
+        return;
+      }
+      const overlay = document.getElementById('tutorialOverlay');
+      const highlight = document.getElementById('tutorialHighlight');
+      const text = document.getElementById('tutorialText');
+      overlay.style.display = 'block';
+      const rect = element.getBoundingClientRect();
+      highlight.style.top = rect.top - 5 + 'px';
+      highlight.style.left = rect.left - 5 + 'px';
+      highlight.style.width = rect.width + 10 + 'px';
+      highlight.style.height = rect.height + 10 + 'px';
+      text.textContent = step.text;
+      overlay.onclick = function() {
+        currentStep++;
+        showTutorialStep();
+      };
+    }
+    function endTutorial() {
+      document.getElementById('tutorialOverlay').style.display = 'none';
+      tutorialShown = true;
+      localStorage.setItem('editorTutorialShown', 'true');
+    }
+    window.onload = function() {
+      // 教學引導系統
+      if (!tutorialShown) {
+        startTutorial();
+      }
+      
+      // 讀取 localStorage 的圖片並顯示
+      loadImageFromLocalStorage();
+      
+      // 載入 static/generated_images 目錄中的圖片
+      loadGeneratedImages();
+    };
+    
+    // 載入 localStorage 中的圖片
+    function loadImageFromLocalStorage() {
+      const src = localStorage.getItem('previewImageSrc');
+      if (src) {
+        // 顯示到 AI物件生成的預覽區
+        const preview = document.getElementById('ai-image-preview');
+        if (preview) {
+          preview.innerHTML = `<img src="${src}" style="max-width:95%;max-height:95%;border-radius:12px;">`;
+        }
+        
+        // 加入素材區
+        if (window.materialAssets && !window.materialAssets.includes(src)) {
+          window.materialAssets.push(src);
+          refreshAssetsList();
+        }
+        
+        // 清除 localStorage，避免重複載入
+        localStorage.removeItem('previewImageSrc');
+      }
+    }
+    
+    // 載入 static/generated_images 目錄中的圖片
+    async function loadGeneratedImages() {
+      try {
+        // 呼叫 API 獲取 generated_images 目錄中的圖片列表
+        const response = await fetch('/objectGen/get_generated_images');
+        const data = await response.json();
+        
+        if (response.ok && data.status === 'success') {
+          const imageUrls = data.image_urls || [];
+          
+          // 將圖片加入素材區
+          imageUrls.forEach(url => {
+            if (!window.materialAssets.includes(url)) {
+              window.materialAssets.push(url);
+            }
+          });
+          
+          // 刷新素材列表
+          refreshAssetsList();
+          
+          console.log(`載入了 ${imageUrls.length} 張生成的圖片`);
+        }
+      } catch (error) {
+        console.error('載入生成圖片時發生錯誤:', error);
+        // 如果 API 失敗，嘗試直接載入已知的圖片
+        loadFallbackImages();
+      }
+    }
+    
+    // 備用載入方法：直接載入已知的圖片
+    function loadFallbackImages() {
+      const fallbackImages = [
+        '/static/generated/generated_image_d6b8e4da.png',
+        '/static/generated/generated_image_d0d4e79a.png',
+        '/static/generated/generated_image_a5283275.png',
+        '/static/generated/generated_image_53c2f7be.png',
+        '/static/generated/generated_image_41408733.png',
+        '/static/generated/generated_image_2000cd10.png'
+      ];
+      
+      fallbackImages.forEach(url => {
+        if (!window.materialAssets.includes(url)) {
+          window.materialAssets.push(url);
+        }
+      });
+      
+      refreshAssetsList();
+      console.log(`載入了 ${fallbackImages.length} 張備用圖片`);
+    }
+    // --- 素材管理 ---
+    window.materialAssets = [];
+    // 產生物件時加入素材
+    document.getElementById('ai-generate-form').onsubmit = async function(e) {
+      e.preventDefault();
+      
+      const preview = document.getElementById('ai-image-preview');
+      const prompt = document.getElementById('ai-generate-textarea').value;
+      const detail = document.getElementById('ai-generate-detail-select').value;
+      const num = document.getElementById('ai-generate-num-select').value;
+      const size = document.getElementById('ai-generate-size-select').value;
+      
+      if (!prompt.trim()) {
+        alert('請輸入提示詞');
+        return;
+      }
+      
+      // 顯示載入狀態
+      preview.innerHTML = '<span>生成物件中...</span>';
+      
+      try {
+        // 準備請求資料
+        const requestData = {
+          prompt: prompt,
+          detail_level: detail,
+          num_images: parseInt(num, 10),
+          object_size: parseInt(size, 10),
+          remove_background: false,
+          add_detail: true
+        };
+        
+        // 呼叫 API
+        const response = await fetch('/objectGen/generate_object', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(requestData)
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.status === 'success') {
+          // 生成成功
+          window.aiGeneratedImageUrls = data.image_urls || [];
+          
+          if (window.aiGeneratedImageUrls.length > 0) {
+            // 顯示第一張圖片
+            preview.innerHTML = `<img src="${window.aiGeneratedImageUrls[0]}" style="max-width:95%;max-height:95%;border-radius:12px;">`;
+            window.aiLastSelectedIdx = 0;
+            
+            // 更新縮圖區
+            const sideList = document.getElementById('ai-side-image-list');
+            sideList.innerHTML = '';
+            
+            window.aiGeneratedImageUrls.forEach((url, idx) => {
+              const img = document.createElement('img');
+              img.src = url;
+              img.className = 'side-image-thumb' + (idx === 0 ? ' selected' : '');
+              img.style.width = '60px';
+              img.style.height = '60px';
+              img.style.objectFit = 'cover';
+              img.style.borderRadius = '8px';
+              img.style.border = idx === 0 ? '3px solid #4a90e2' : '2px solid transparent';
+              img.style.cursor = 'pointer';
+              img.onclick = function() {
+                // 移除所有選取
+                sideList.querySelectorAll('img').forEach(e => {e.classList.remove('selected');e.style.border='2px solid transparent';});
+                img.classList.add('selected');
+                img.style.border = '3px solid #4a90e2';
+                preview.innerHTML = `<img src="${url}" style="max-width:95%;max-height:95%;border-radius:12px;">`;
+                window.aiLastSelectedIdx = idx;
+              };
+              sideList.appendChild(img);
+            });
+            
+            // 加入素材區
+            window.aiGeneratedImageUrls.forEach(url => {
+              window.materialAssets.push(url);
+            });
+            refreshAssetsList();
+          } else {
+            preview.innerHTML = '<span>生成失敗，沒有圖片返回</span>';
+          }
+        } else {
+          // 生成失敗
+          const errorMsg = data.error || '生成物件時發生錯誤';
+          const detailMsg = data.detail ? ` (${data.detail})` : '';
+          preview.innerHTML = `<span style="color: red;">${errorMsg}${detailMsg}</span>`;
+          console.error('API 錯誤:', data);
+        }
+      } catch (error) {
+        console.error('生成物件時發生錯誤:', error);
+        preview.innerHTML = '<span style="color: red;">生成物件時發生網路錯誤</span>';
+      }
+    };
+    // 上傳物件時加入素材
+    const aiUploadBtn = document.getElementById('ai-upload-btn');
+    const aiUploadInput = document.getElementById('ai-upload-img');
+    const aiPreview = document.getElementById('ai-image-preview');
+    
+    aiUploadBtn.onclick = function() {
+      aiUploadInput.click();
+    };
+    
+    aiUploadInput.onchange = async function(e) {
+      const file = e.target.files[0];
+      if (file && file.type.startsWith('image/')) {
+        // 檢查檔案大小
+        if (file.size > 5 * 1024 * 1024) {
+          alert('檔案大小不能超過 5MB');
+          return;
+        }
+        
+        // 顯示載入狀態
+        aiPreview.innerHTML = '<span>上傳物件中...</span>';
+        
+        try {
+          // 準備 FormData
+          const formData = new FormData();
+          formData.append('file', file);
+          
+          // 呼叫上傳 API
+          const response = await fetch('/objectGen/upload_object', {
+            method: 'POST',
+            body: formData
+          });
+          
+          const data = await response.json();
+          
+          if (response.ok && data.status === 'success') {
+            // 上傳成功
+            const fileUrl = data.file_url;
+            
+            // 顯示圖片
+            aiPreview.innerHTML = `<img src="${fileUrl}" style="max-width:95%;max-height:95%;border-radius:12px;">`;
+            window.aiLastSelectedIdx = -1;
+            
+            // 清除縮圖區的選取狀態
+            document.querySelectorAll('#ai-side-image-list img').forEach(e => {
+              e.classList.remove('selected');
+              e.style.border = '2px solid transparent';
+            });
+            
+            // 加入素材區
+            window.materialAssets.push(fileUrl);
+            refreshAssetsList();
+            
+          } else {
+            // 上傳失敗
+            const errorMsg = data.error || '上傳物件時發生錯誤';
+            aiPreview.innerHTML = `<span style="color: red;">${errorMsg}</span>`;
+          }
+        } catch (error) {
+          console.error('上傳物件時發生錯誤:', error);
+          aiPreview.innerHTML = '<span style="color: red;">上傳物件時發生網路錯誤</span>';
+        }
+      } else {
+        alert('請選擇有效的圖片檔案');
+      }
+    };
+    // 素材區刷新
+    function refreshAssetsList() {
+      const assetsList = document.getElementById('assets-list');
+      if (!assetsList) return;
+      assetsList.innerHTML = '';
+      window.materialAssets.forEach(url => {
+        const img = document.createElement('img');
+        img.src = url;
+        img.style.width = '100px';
+        img.style.height = '100px';
+        img.style.objectFit = 'cover';
+        img.style.borderRadius = '8px';
+        img.style.border = '1.5px solid #ccc';
+        img.style.background = '#fafafa';
+        img.style.cursor = 'pointer';
+        img.onclick = function() {
+          showAssetPreview(url);
+        };
+        // 支援拖曳到畫布
+        img.setAttribute('draggable', 'true');
+        img.ondragstart = function(e) {
+          e.dataTransfer.setData('text/plain', url);
+        };
+        assetsList.appendChild(img);
+      });
+    }
+    // 放大預覽彈窗
+    function showAssetPreview(url) {
+      let modal = document.getElementById('asset-preview-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'asset-preview-modal';
+        modal.style.position = 'fixed';
+        modal.style.top = '0';
+        modal.style.left = '0';
+        modal.style.width = '100vw';
+        modal.style.height = '100vh';
+        modal.style.background = 'rgba(0,0,0,0.7)';
+        modal.style.display = 'flex';
+        modal.style.alignItems = 'center';
+        modal.style.justifyContent = 'center';
+        modal.style.zIndex = '20000';
+        modal.onclick = function(e) {
+          if (e.target === modal) modal.style.display = 'none';
+        };
+        const img = document.createElement('img');
+        img.style.maxWidth = '80vw';
+        img.style.maxHeight = '80vh';
+        img.style.borderRadius = '12px';
+        img.style.boxShadow = '0 4px 24px rgba(0,0,0,0.25)';
+        img.id = 'asset-preview-img';
+        modal.appendChild(img);
+        document.body.appendChild(modal);
+      }
+      const img = document.getElementById('asset-preview-img');
+      img.src = url;
+      document.getElementById('asset-preview-modal').style.display = 'flex';
+    }
+    // 分頁切換時刷新素材區
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (this.dataset.tab === 'assets') {
+          refreshAssetsList();
+        }
+      });
+    });
+  </script>
+</html>

@@ -1,0 +1,117 @@
+/* 全域字型設定 */
+body {
+    font-family: "Be Vietnam Pro", "Noto Sans", sans-serif;
+    background-color: #f9f9f9;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    color: #151514;
+  }
+  
+  /* Header 區域樣式 */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 40px;
+    border-bottom: 1px solid #eeeeed;
+    background-color: #fff;
+  }
+  
+  /* Logo 文字 */
+  .logo-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  /* 導覽連結樣式 */
+  .nav-links a {
+    color: #151514;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.875rem;
+    margin-left: 1.5rem;
+  }
+  
+  /* 按鈕基本樣式 */
+  button {
+    background-color: #b8b8b1;
+    color: #151514;
+    font-weight: bold;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 9999px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: all 0.2s ease-in-out;
+  }
+  button:hover {
+    opacity: 0.9;
+  }
+  
+  /* canvas 區域樣式 */
+  .canvas-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    background-color: #eeeeed;
+    border-radius: 1rem;
+    aspect-ratio: 16 / 9;
+    position: relative;
+  }
+  canvas {
+    border: 2px solid #ccc;
+    background-color: white;
+    border-radius: 8px;
+    max-width: 100%;
+  }
+  
+  /* 工具列 */
+  .tool-panel {
+    display: flex;
+    gap: 12px;
+    padding: 1rem;
+    justify-content: start;
+    align-items: center;
+  }
+  .tool-panel button {
+    background-color: transparent;
+    border: none;
+    padding: 8px;
+    border-radius: 8px;
+  }
+  .tool-panel button:hover {
+    background-color: #ddd;
+  }
+  
+  /* 屬性設定（畫筆大小） */
+  .property-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 1rem;
+    padding: 0 1rem;
+  }
+  .property-controls input[type="range"] {
+    width: 150px;
+  }
+  
+  /* 預覽圖片 */
+  .preview-image {
+    margin-top: 1rem;
+    max-width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+  }
+  
+  /* 儲存圖片按鈕 */
+  .save-btn-container {
+    display: flex;
+    justify-content: flex-end;
+    padding: 1rem 2rem;
+  }
+  

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&amp;family=Be+Vietnam+Pro%3Awght%40400%3B500%3B700%3B900&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
+    />
+
+    <title>圖像編輯器</title>
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tutorial.css') }}">
+  </head>
+  <body>
+    <div class="layout-container">
+      <header>
+        <div class="header-logo">
+          <div class="size-4">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 6H42L36 24L42 42H6L12 24L6 6Z" fill="currentColor"></path>
+            </svg>
+          </div>
+          <h2>Image Editor</h2>
+        </div>
+      </header>
+      <div class="hero-container">
+        <div class="hero-content">
+          <div class="hero-section">
+            <div class="hero-banner" style="background-image: linear-gradient(rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.4) 100%), url('https://lh3.googleusercontent.com/aida-public/AB6AXuA4Ctzd5HctzkH4zwIiN8W9eWtnWpI4kzIvYEo_O-Dm_LPXHo5yWjQ8TPAcissGAUXJRmXhOxONnkxL-Z23B623-34gFJPdGQagrlC5jKYbfl9aIKjtdOl2vHyx96d-abZ3pdTFNfgZBr3XRDqGoLsgjSFKWXP0530D-mJ2TvXyWs_KCi_jHFyPbS7gVSmgTsmcuZnwg-i-D9Aje-hzqYNd6jwueYLnG8EK3FVMccVBPIbUIzAcCcM87pWOx8PnKNa_ID2uCAl-FqE');">
+              <div class="hero-text" style="display: flex; flex-direction: column; align-items: center;">
+                <h1 class="hero-title">圖像編輯器</h1>
+                <h2 class="hero-subtitle">Image Editor by 專研</h2>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 教學內容區塊開始 -->
+      <div class="tutorial-container">
+        <div class="tutorial-content">
+          <h2 class="section-title">功能介紹</h2>
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="step-icon" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBiO0Zb06Jk8_-U5O5yas3DH6QANFHC6OWr_GWIodSHXOIlifngHhDfFZqH-Jk5NATyQrkAwg11xXwiJTEwZePdp6RWeC8VJBDtQ2Bt3IeUg4FyYRVN14XU5yPpe-PkXpO1pFWkIyGmIDcGENK4Om6dJrVVTUteqMKlBLKU-47hkmR3Dqu_oYapAGB1scyXF8hN2B7ufVDn-Q6sYbRpl_RK0BJDIvNxK8GFRjNOqUpKsMGYdOS0ka0CBGLIme6caPqynQDBCixzM_c');"></div>
+              <div class="step-content">
+                <h2 class="step-title">生成或上傳圖片</h2>
+                <p class="step-description">輸入一段描述，讓AI幫你生成想要的圖片，可以根據需求調整圖片大小、細緻度、生成張數</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-icon" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB9XQF5igX23ueNU6oKpUvc8U7LwfsfVcbVMWW3k7aHcmffxSpMVttzKJeZsvq2SUhdDuNWZkmz-mowytHUcnvFYVRd9jTZC0nsYpAl8IL2kj9k3dvpVU6uRWW698R1DHLvKOn0fAMQIm6F_EHnM4VCupiE_RF0mfsDmZ7mKrtkXeSuzKvfA9NCNB7L6jcGXoxXDxuC1o3Z1gMD9mdTlrwlNpHxefnv7eQEaJxEmZBUmU0TJX4CPjFi2izbZDQA-Feds7PGLJkQCJk');"></div>
+              <div class="step-content">
+                <h2 class="step-title">移除物件</h2>
+                <p class="step-description">使用筆刷工具，在圖片上塗抹，刪除部分區域物件，保留背景</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-icon" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuACXJAkNRUwPIAQuYVwPtNSnFbOeNJDRLWldi7pyQUqftOrdxBrAYJq8B1wIAjPJKJqNwjZeQhTVKPecW8ozwMqOyfYi7cRPy2cbqQIkjbyhiFwJxF0K9FEIM6lGkTxaYPoqh7rSLgqhR9aexVLhhIhlENlP6W1bNiMaLVpt4trk1V9vAKG8vlaNNZGW0md3pKO6TWTtvZVE0WiFRmYhdpH2okfBr8dtlx2SdHRbmOS2GtWwDxHb-eGm8BV7bK_nUNgLIPqOU006Ac');"></div>
+              <div class="step-content">
+                <h2 class="step-title">移動或調整物件</h2>
+                <p class="step-description">可以選擇將已有物件移動或刪除，輕鬆調整物件在圖片的位置</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-icon" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC0xPIN9fCpjbs8lQ-zo68xN_nEMyuXFCcUmyuXHRH_0h4XpfaxUz03YeHmwn_S1Dc_WEw0QyzwS2Ph9uZW1jm0EXm82H05IECvZLdf5_sUMi3yQ1web9MBxmyKit4kx6nKHuI-uyBHRwsqefyZgsV2HV13yQvjgan883AifLnz1lpOJL603X3qP1wblkz0hqzIXWemF1RbWJ2f9b35JkpcrF4dElVTpVEnHp-ojXRgQksaZ3ZmLPyBUGJdSryIZJJ-q4WLrzLgcLQ');"></div>
+              <div class="step-content">
+                <h2 class="step-title">加入物件</h2>
+                <p class="step-description">輸入一段描述，生成去背的物件，將物件放入圖片中</p>
+              </div>
+            </div>
+          </div>
+          <h2 class="section-title">使用流程</h2>
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="step-icon" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBbOQB-BCdoYakAea9YlTzWDmW2X_mTgN5CJAhh6TTXsR7nfJQm9SWRmI5U_IrKVaSZmbXy4wnHEzsBnOj8Qu8zM_RCMtCs8PSgMb56XJAs0MKdOuSNRt6bo_ULjhRp1JYurnFF9N7iQbVFdYMIH1wUKKjSEst7KjyE0kk7ZAI4ytWCErcpZNRyEbYJ-6IVzXo8AO3ZUSHeA0UW3YH8gAEhQtQdlBGXdOgAgihLU87trfjQ3FgT6H3S-rDJMEirvnO0uROLzHRR2yM');"></div>
+              <div class="step-content">
+                <h2 class="step-title">1.上傳或生成圖片</h2>
+                <p class="step-description">點擊按鈕上傳你想進行編輯的圖片，或是拖曳圖片到上傳區</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-icon" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCnaS2rTvkTJ5FnxTXPhAlnRzSSR3x8xWySgQXXd-MyF1O8DTJPyTVYAgn6ylPoY_EHAoXojnueEHiUa0j6fPZfqXd0LA47hNgg3QwKqnEJHKx5E1xCCJUmoENLUqxfyMh9GX7Tjw7_6p1gOnK-PJ36vpvPdSjqV74H9D1y1TJmkVyNrFYfFi2Vx_i3XFnhmeIpYUdWwYccqI5OvGMW9gE_xMZjiPDFp6YaJ5RrjlK-WGkUhM0UEAvAqXZWvB1JoCKswaP9W9nrvQc');"></div>
+              <div class="step-content">
+                <h2 class="step-title">2.編輯圖中物件</h2>
+                <p class="step-description">使用筆刷工具，在圖片上塗抹，刪除部分區域物件，保留背景</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-icon" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBNqwjm-NWeqRACd2mw8A6iZYEg_aoJEFyk8BtQ7aD9TGmeqandC41fYhGza0cnMm8qyP2xRm7yAJUXy5xhW4wcYtIG9AbZPLvskYSDxqZ7y6d348kH-i7LKLuR_noegAbLzC010gWKnNseJ-s1sRKdwEcpGbRls3z5cfPBWlkpOP9OmxoY1I91J4tcNOFuWgXU7fSyN_FJ1Ubrc6Yn3Belx2oRGknyqJ-RBOHpcZqnGVE8zMy82UAWk0vRL09g-Y1qOXdks2oS9jA');"></div>
+              <div class="step-content">
+                <h2 class="step-title">3.編輯圖片</h2>
+                <p class="step-description">選擇想要放入圖片的物件，將物件放入圖片中</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-icon" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBYpe1s94SGb-xvdFMQv15tY6NryCsmjifHr3NnNxWXzCZCQYQvZ0Sqmy1UVXXzk7u_AJrfrF0jlejcwLhe4Fi0fCoNX3EjjhQmV05uRivaJ4p9ebANg_kcHGbYdY_ocLl29NSKmOR80Xj-ZJcF2IU1ydOt1TNjEzwaFwazNKPwFtTcRvaQ8caffs3g0vd5nrqBGKYAblJUAOstKMLut-eDkPWlKPm94m0uw2bzAaYKCH-dS0W5xFMWfnXaORyJgCIXHyFVOj11QUQ');"></div>
+              <div class="step-content">
+                <h2 class="step-title">4.儲存圖片</h2>
+                <p class="step-description">調整整張圖片的參數以及色彩，讓圖片看起來更符合你的需求，並將圖片儲存下來</p>
+              </div>
+            </div>
+          </div>
+          <a href="/generate" class="start-button">
+            <span>開始使用</span>
+          </a>
+        </div>
+      </div>
+      <!-- 教學內容區塊結束 -->
+    </div>
+    <!-- 回到TOP按鈕 -->
+    <button id="backToTopBtn" style="position: fixed; right: 32px; bottom: 32px; z-index: 9999; display: none; background: #b8b8b1; color: #151514; border: none; border-radius: 50%; width: 56px; height: 56px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); cursor: pointer; font-size: 1.1rem; font-weight: bold; letter-spacing: 1px; align-items: center; justify-content: center;">
+      Top
+    </button>
+    <script>
+      // 顯示/隱藏按鈕
+      const backToTopBtn = document.getElementById('backToTopBtn');
+      window.addEventListener('scroll', function() {
+        if (window.scrollY > 200) {
+          backToTopBtn.style.display = 'flex';
+        } else {
+          backToTopBtn.style.display = 'none';
+        }
+      });
+      // 點擊平滑滾動到頂部
+      backToTopBtn.addEventListener('click', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=500, initial-scale=1.0">
+  <title>生成圖片介面</title>
+  <style>
+    body {
+      background: #fff;
+      font-family: 'Noto Sans TC', 'Microsoft JhengHei', Arial, sans-serif;
+      color: #222;
+      margin: 0;
+      overflow: hidden;
+    }
+    html, body {
+      height: 100%;
+    }
+    .container {
+      display: flex;
+      justify-content: flex-start;
+      align-items: flex-start;
+      gap: 24px;
+      padding: 60px 20px;
+      max-width: 2000px;
+      margin: 0 auto;
+      height: 92vh;
+      box-sizing: border-box;
+    }
+    .input-section, .params-section {
+      width: 560px;
+      padding: 48px 36px;
+      box-sizing: border-box;
+    }
+    .input-section {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border: 1px solid #e0e0e0;
+    }
+    .input-section label, .param label {
+      font-size: 1.18em;
+      color: #222;
+      margin-bottom: 6px;
+    }
+    .input-section textarea {
+      height: 260px;
+      font-size: 1.15em;
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid #d0d0d0;
+      padding: 12px;
+      background: #fafafa;
+      color: #222;
+      resize: none;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+    .input-section button {
+      margin-top: 10px;
+      background: #222;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 0;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .input-section button:hover {
+      background: #444;
+    }
+    .output-section {
+      min-width: 700px;
+      max-width: none;
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+    .image-preview {
+      width: 100%;
+      height: 100%;
+      background: #f5f5f5;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #aaa;
+      font-size: 1.3em;
+      border: 1px solid #e0e0e0;
+      box-shadow: none;
+      overflow: hidden;
+      margin-top: 0;
+    }
+    .side-image-list {
+      width: 180px;
+      min-width: 180px;
+      max-width: 180px;
+      height: 800px;
+      background: #fafafa;
+      border-radius: 10px;
+      border: 1px solid #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      overflow-y: auto;
+      padding: 18px 0;
+      box-sizing: border-box;
+    }
+    .side-image-list-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-start;
+    }
+    .side-image-thumb {
+      width: 140px;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: border 0.2s;  
+    }
+    .side-image-thumb.selected {
+      border: 3px solid #4a90e2;
+    }
+    .params-section {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      border: 1px solid #e0e0e0;
+    }
+    .param {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .param label {
+      flex: 1;
+      color: #222;
+      font-size: 1.1em;
+    }
+    .param input[type="range"] {
+      flex: 2;
+      accent-color: #222;
+    }
+    .param span {
+      width: 32px;
+      text-align: right;
+      color: #222;
+      font-weight: bold;
+    }
+    .stepper-bar {
+      width: 100vw;
+      background: #fff;
+      padding: 0 0 18px 0;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .stepper-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      max-width: 900px;
+      margin: 0 auto;
+      padding-top: 18px;
+    }
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 80px;
+      position: relative;
+      z-index: 2;
+    }
+    .circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #f5f5f5;
+      color: #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.2em;
+      border: 2px solid #e0e0e0;
+      margin-bottom: 4px;
+      transition: background 0.2s, color 0.2s, border 0.2s;
+    }
+    .step.active .circle {
+      background: #222;
+      color: #fff;
+      border: 2px solid #222;
+    }
+    .label {
+      color: #222;
+      font-size: 0.98em;
+      margin-top: 2px;
+      white-space: nowrap;
+      letter-spacing: 1px;
+    }
+    .line {
+      flex: 1;
+      height: 2px;
+      background: #e0e0e0;
+      margin: 0 0px 18px 0px;
+      z-index: 1;
+    }
+
+      /* 教學引導系統樣式 */
+      .tutorial-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 9999;
+        display: none;
+        cursor: pointer;
+      }
+      
+      .tutorial-highlight {
+        position: absolute;
+        border: 3px solid #4a90e2;
+        border-radius: 8px;
+        box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.8);
+        z-index: 10000;
+        pointer-events: none;
+        background: rgba(74, 144, 226, 0.1);
+      }
+      
+      .tutorial-text {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        background: #000;
+        color: #fff;
+        padding: 15px 20px;
+        border-radius: 8px;
+        font-size: 16px;
+        max-width: 300px;
+        z-index: 10001;
+        pointer-events: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+      
+      .tutorial-text::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: -10px;
+        transform: translateY(-50%);
+        border: 10px solid transparent;
+        border-right-color: #000;
+      }
+      
+      .tutorial-btn {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #222;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 16px;
+        font-size: 14px;
+        cursor: pointer;
+        z-index: 9998;
+        transition: background 0.2s;
+      }
+      
+      .tutorial-btn:hover {
+        background: #444;
+      }
+    </style>
+  </head>
+  <body>
+    <button class="tutorial-btn" onclick="startTutorial()">開始介紹</button>
+    
+    <div class="container">
+      <div class="input-section">
+        <div style="margin-bottom:16px;">
+          <input type="file" id="upload-img" accept="image/*" style="display:none;">
+          <button id="upload-btn" style="width:100%;background:#eee;color:#222;border:none;border-radius:6px;padding:10px 0;font-size:1em;cursor:pointer;">上傳圖片</button>
+        </div>
+        <div style="text-align:center;margin:8px 0;font-size:1.1em;color:#888;font-weight:bold;">or</div>
+        <label for="story-input">輸入文字</label>
+        <div id="story-input-block" style="width:100%;"><textarea id="story-input" placeholder="請輸入要生成的文字..."></textarea></div>
+        <!-- 參數設定區域 -->
+        <div id="param-setting-block" style="margin: 10px 0 0 0; padding: 15px; background: #f8f8f8; border-radius: 6px; border: 1px solid #e0e0e0;">
+          <div id="param-setting" style="display: flex; align-items: center; gap: 18px; justify-content: space-between;">
+            <div style="display: flex; flex-direction: column; align-items: flex-start;">
+              <label for="segments-select" style="font-size:0.9em;color:#666;">細緻度</label>
+              <select id="segments-select" style="margin-top:4px; padding:4px 8px; border-radius:4px; border:1px solid #ccc;">
+                <option value="low">低</option>
+                <option value="medium" selected>中</option>
+                <option value="high">高</option>
+              </select>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-start;">
+              <label for="images-per-sentence-select" style="font-size:0.9em;color:#666;">生成張數</label>
+              <select id="images-per-sentence-select" style="margin-top:4px; padding:4px 8px; border-radius:4px; border:1px solid #ccc;">
+                <option value="1" selected>1張</option>
+                <option value="2">2張</option>
+                <option value="3">3張</option>
+                <option value="4">4張</option>
+                <option value="5">5張</option>
+              </select>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-start;">
+              <label for="image-size-select" style="font-size:0.9em;color:#666;">圖片大小</label>
+              <select id="image-size-select" style="margin-top:4px; padding:4px 8px; border-radius:4px; border:1px solid #ccc;">
+                <option value="360">360x360</option>
+                <option value="512" selected>512x512</option>
+                <option value="1024">1024x1024</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button id="generate-btn" style="width:100%;margin-top:16px;">產生圖片</button>
+      </div>
+      <div class="side-image-list-wrapper">
+        <div style="font-size:1.15em;font-weight:bold;margin-bottom:10px;">圖片區</div>
+        <div class="side-image-list" id="side-image-list"></div>
+      </div>
+      <div class="output-section">
+        <div class="image-preview" id="image-preview">
+          <span>圖片預覽區</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 教學引導系統 -->
+    <div class="tutorial-overlay" id="tutorialOverlay">
+      <div class="tutorial-highlight" id="tutorialHighlight"></div>
+      <div class="tutorial-text" id="tutorialText"></div>
+    </div>
+
+    <!-- 右下角下一頁按鈕 -->
+    <button id="next-page-btn" style="position:fixed;bottom:32px;right:32px;z-index:1000;background:#222;color:#fff;border:none;border-radius:8px;padding:14px 32px;font-size:1.1em;box-shadow:0 2px 8px rgba(0,0,0,0.08);cursor:pointer;">下一頁</button>
+
+    <!-- 確認視窗 -->
+    <div id="confirmModal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.35);z-index:20000;align-items:center;justify-content:center;">
+      <div style="background:#fff;padding:36px 32px 28px 32px;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.18);min-width:320px;max-width:90vw;text-align:center;">
+        <div style="font-size:1.2em;margin-bottom:28px;color:#222;">確定不用再做更改？</div>
+        <button id="confirmYes" style="background:#222;color:#fff;border:none;border-radius:6px;padding:10px 28px;font-size:1em;margin-right:18px;cursor:pointer;">是</button>
+        <button id="confirmNo" style="background:#eee;color:#222;border:none;border-radius:6px;padding:10px 28px;font-size:1em;cursor:pointer;">否</button>
+      </div>
+    </div>
+
+  <script>
+    // 同步滑桿數值顯示
+    // (已移除滑桿相關JS)
+    // 假圖片產生事件（可替換為實際API）
+    document.getElementById('generate-btn').onclick = async function() {
+      const preview = document.getElementById('image-preview');
+      const segments = document.getElementById('segments-select').value;
+      const imagesPerSentence = document.getElementById('images-per-sentence-select').value;
+      const imageSize = document.getElementById('image-size-select').value;
+      const story = document.getElementById('story-input').value;
+      // 對應segments到num_inference_steps
+      let num_inference_steps = 20;
+      if (segments === 'low') num_inference_steps = 10;
+      else if (segments === 'medium') num_inference_steps = 20;
+      else if (segments === 'high') num_inference_steps = 40;
+      // 準備POST資料
+      const postData = {
+        prompt: story,
+        num_inference_steps: num_inference_steps,
+        num_images: parseInt(imagesPerSentence, 10),
+        image_size: parseInt(imageSize, 10)
+      };
+      preview.innerHTML = '<span>圖片產生中...</span>';
+      // 呼叫API
+      const response = await fetch('/generator/generate_image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(postData)
+      });
+      const data = await response.json();
+      // 顯示第一張圖片
+      if (Array.isArray(data.images) && data.images.length > 0) {
+        preview.innerHTML = `<img src="/static/${data.images[0]}" style="max-width:95%;max-height:95%;border-radius:12px;">`;
+        // 側邊縮圖區
+        const sideList = document.getElementById('side-image-list');
+        sideList.innerHTML = '';
+        data.images.forEach((url, idx) => {
+          const img = document.createElement('img');
+          img.src = `/static/${url}`;
+          img.className = 'side-image-thumb' + (idx === 0 ? ' selected' : '');
+          img.onclick = function() {
+            sideList.querySelectorAll('img').forEach(e => e.classList.remove('selected'));
+            img.classList.add('selected');
+            preview.innerHTML = `<img src="/static/${url}" style="max-width:95%;max-height:95%;border-radius:12px;">`;
+          };
+          sideList.appendChild(img);
+        });
+      } else {
+        preview.innerHTML = '<span>產生失敗</span>';
+      }
+    };
+
+
+    // 上傳圖片功能
+    const uploadBtn = document.getElementById('upload-btn');
+    const uploadInput = document.getElementById('upload-img');
+    const preview = document.getElementById('image-preview');
+    let generatedImageUrls = [];
+    let lastSelectedIdx = 0;
+
+    uploadBtn.onclick = function() {
+      uploadInput.click();
+    };
+
+    uploadInput.onchange = function(e) {
+      const file = e.target.files[0];
+      if (file && file.type.startsWith('image/')) {
+        if (file.size > 2 * 1024 * 1024) {
+          alert('圖片太大，請選擇2MB以內的圖片');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          preview.innerHTML = `<img src="${evt.target.result}" style="max-width:95%;max-height:95%;border-radius:12px;">`;
+          // 將上傳圖加入 generatedImageUrls 並自動選取
+          if (!Array.isArray(generatedImageUrls)) generatedImageUrls = [];
+          generatedImageUrls.push(evt.target.result);
+          lastSelectedIdx = generatedImageUrls.length - 1;
+          // 重新渲染縮圖列
+          const sideList = document.getElementById('side-image-list');
+          sideList.innerHTML = '';
+          generatedImageUrls.forEach((url, idx) => {
+            const img = document.createElement('img');
+            img.src = url;
+            img.className = 'side-image-thumb' + (idx === lastSelectedIdx ? ' selected' : '');
+            img.onclick = function() {
+              sideList.querySelectorAll('img').forEach(e => e.classList.remove('selected'));
+              img.classList.add('selected');
+              preview.innerHTML = `<img src="${url}" style="max-width:95%;max-height:95%;border-radius:12px;">`;
+              lastSelectedIdx = idx;
+            };
+            sideList.appendChild(img);
+          });
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+
+    // 教學引導系統
+    const tutorialSteps = [
+      {
+        element: '.input-section',
+        text: '這是輸入文字與參數設定區，請在這裡輸入描述並設定細緻度、張數與大小。'
+      },
+      {
+        element: '#upload-btn',
+        text: '點擊這裡可以上傳你自己的圖片，選擇後會顯示在右側預覽區。'
+      },
+      {
+        element: '#story-input-block',
+        text: '這是輸入文字區塊，請在這裡輸入你想要生成圖片的描述內容。'
+      },
+      {
+        element: '#param-setting-block',
+        text: '這一區是參數設定區，包含細緻度、生成張數、圖片大小三個下拉式選單，請依需求調整。'
+      },
+      {
+        element: '#generate-btn',
+        text: '點擊這個按鈕來產生圖片，系統會根據你輸入的文字內容和參數設定生成相關圖片。'
+      },
+      {
+        element: '.side-image-list-wrapper',
+        text: '這是圖片區，當你產生多張圖片時，會以縮圖方式排列在這裡，點選縮圖可切換主預覽區圖片。'
+      },
+      {
+        element: '.image-preview',
+        text: '這裡會顯示你產生或上傳的圖片大圖預覽。'
+      },
+      {
+        element: '.tutorial-btn',
+        text: '這是「開始介紹」按鈕，隨時可點擊啟動教學導覽，協助你快速了解每個功能區塊。'
+      }
+    ];
+  
+    let currentStep = 0;
+
+    function startTutorial() {
+      currentStep = 0;
+      document.body.style.overflow = 'hidden'; // 禁止滾動
+      showTutorialStep();
+    }
+
+    function showTutorialStep() {
+      if (currentStep >= tutorialSteps.length) {
+        endTutorial();
+        return;
+      }
+
+      const step = tutorialSteps[currentStep];
+      const element = document.querySelector(step.element);
+      
+      if (!element) {
+        currentStep++;
+        showTutorialStep();
+        return;
+      }
+
+      // 每個步驟都 scrollIntoView({behavior: 'smooth', block: 'center'})
+      if (step.element === '#param-setting' || step.element === '#image-preview') {
+        element.scrollIntoView({behavior: 'smooth', block: 'center'});
+        setTimeout(showHighlight, 400);
+      } else {
+        element.scrollIntoView({behavior: 'smooth', block: 'center'});
+        setTimeout(showHighlight, 150);
+      }
+
+      function showHighlight() {
+        const overlay = document.getElementById('tutorialOverlay');
+        const highlight = document.getElementById('tutorialHighlight');
+        const text = document.getElementById('tutorialText');
+
+        // 顯示遮罩
+        overlay.style.display = 'block';
+
+        // 計算高亮區域位置
+        const rect = element.getBoundingClientRect();
+        highlight.style.top = rect.top - 5 + 'px';
+        highlight.style.left = rect.left - 5 + 'px';
+        highlight.style.width = rect.width + 10 + 'px';
+        highlight.style.height = rect.height + 10 + 'px';
+
+        // 顯示文字
+        text.textContent = step.text;
+
+        // 點擊進入下一步
+        overlay.onclick = function() {
+          currentStep++;
+          showTutorialStep();
+        };
+      }
+    }
+
+    function endTutorial() {
+      document.getElementById('tutorialOverlay').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+
+    // 頁面載入時檢查是否需要顯示教學
+    window.onload = function() {
+    };
+
+    // 下一頁按鈕與確認視窗
+    const nextPageBtn = document.getElementById('next-page-btn');
+    const confirmModal = document.getElementById('confirmModal');
+    const confirmYes = document.getElementById('confirmYes');
+    const confirmNo = document.getElementById('confirmNo');
+
+    nextPageBtn.onclick = function() {
+      // 取得目前選中的圖片src
+      let success = false;
+      try {
+        if (Array.isArray(generatedImageUrls) && generatedImageUrls.length > 0 && typeof lastSelectedIdx === 'number' && lastSelectedIdx >= 0) {
+          localStorage.setItem('previewImageSrc', generatedImageUrls[lastSelectedIdx]);
+          success = true;
+        } else {
+          // 備用：如果沒縮圖，抓預覽區
+          const previewImg = document.querySelector('#image-preview img');
+          if (previewImg) {
+            localStorage.setItem('previewImageSrc', previewImg.src);
+            success = true;
+          }
+        }
+      } catch (e) {
+        alert('圖片太大，無法帶入編輯，請選擇較小的圖片');
+        success = false;
+      }
+      if (success) {
+        confirmModal.style.display = 'flex';
+      }
+    };
+
+    confirmYes.onclick = function() {
+      window.location.href = '/editor';
+    };
+
+    confirmNo.onclick = function() {
+      confirmModal.style.display = 'none';
+    };
+  </script>
+</body>
+</html>  

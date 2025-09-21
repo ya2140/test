@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&amp;family=Be+Vietnam+Pro%3Awght%40400%3B500%3B700%3B900&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
+    />
+    <title>圖像編輯工具</title>
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+    <script src="https://unpkg.com/konva@8.4.3/konva.min.js"></script>
+    <script src="{{ url_for('static', filename='js/editor.js') }}?v=20250909a"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}?v=20250909a"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/editor.css') }}" />
+  </head>
+  <body>
+    <div class="layout-container">
+      <div class="editor-container">
+        <div class="editor-content-left">
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="ai">加入物件</button>
+            <button class="tab-btn" data-tab="assets">素材</button>
+            <button class="tab-btn" data-tab="history">分離物件</button>
+            <button class="tab-btn" data-tab="lama">刪除物件</button>
+          </div>
+          <div class="tab-content">
+            <div class="tab-panel active" id="tab-ai">
+              <div style="margin-top:16px;">
+                <input type="file" id="ai-upload-img" accept="image/*" style="display:none;">
+                <button id="ai-upload-btn" type="button" style="width:100%;background:#eee;color:#222;border:none;border-radius:6px;padding:10px 0;font-size:1em;cursor:pointer;">上傳圖片</button>
+              </div>
+            </form>
+            <div style="font-size:1.05em;font-weight:bold;margin-bottom:6px;">原圖片</div>
+            <div class="image-preview" id="ai-original-preview" style="width:100%;height:120px;background:#f5f5f5;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:1em;border:1px solid #e0e0e0;box-shadow:none;overflow:hidden;margin-top:8px;">
+              <span>原圖片預覽區</span>
+            </div>
+            
+            <div style="font-size:1.05em;font-weight:bold;margin-bottom:6px;margin-top:16px;">物件區</div>
+            <div class="image-preview" id="ai-image-preview" style="width:100%;height:120px;background:#f5f5f5;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:1em;border:1px solid #e0e0e0;box-shadow:none;overflow:hidden;margin-top:8px;">
+              <span>物件預覽區</span>
+            </div>
+  
+             <!-- 自動裁切狀態顯示 -->
+             <div id="auto-crop-status" style="margin-top: 16px; padding: 12px; background: #f0f8ff; border-radius: 6px; border: 1px solid #b3d9ff; display: none;">
+              <div style="font-size: 0.9em; color: #0066cc; display: flex; align-items: center; gap: 8px;">
+                <div style="width: 12px; height: 12px; border-radius: 50%; background: #0066cc; animation: pulse 1.5s infinite;"></div>
+                <span id="auto-crop-text">正在自動裁切圖片...</span>
+              </div>
+            </div>
+      
+              <form id="ai-generate-form" style="display: flex; flex-direction: column; gap: 1rem; padding: 1rem 0;">
+                <label for="ai-generate-textarea" style="font-size:1em;color:#222;margin-bottom:6px;">輸入描述</label>
+                <textarea id="ai-generate-textarea" placeholder="請輸入要生成的文字..." style="height:120px;font-size:1.1em;width:100%;border-radius:6px;border:1px solid #d0d0d0;padding:10px;background:#fafafa;color:#222;resize:none;overflow-y:auto;box-sizing:border-box;"></textarea>
+                <div id="param-setting-block" style="margin: 10px 0 0 0; padding: 15px; background: #f8f8f8; border-radius: 6px; border: 1px solid #e0e0e0;">
+                  <div id="param-setting" style="display: flex; align-items: center; gap: 18px; justify-content: space-between;">
+                    <div style="display: flex; flex-direction: column; align-items: flex-start;">
+                      <label for="ai-generate-detail-select" style="font-size:0.9em;color:#666;">細緻度</label>
+                      <select id="ai-generate-detail-select" style="margin-top:4px; padding:4px 8px; border-radius:4px; border:1px solid #ccc;">
+                        <option value="low">低</option>
+                        <option value="medium" selected>中</option>
+                        <option value="high">高</option>
+                      </select>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: flex-start;">
+                      <label for="ai-generate-num-select" style="font-size:0.9em;color:#666;">張數</label>
+                      <select id="ai-generate-num-select" style="margin-top:4px; padding:4px 8px; border-radius:4px; border:1px solid #ccc;">
+                        <option value="1">1張</option>
+                        <option value="2" selected>2張</option>
+                        <option value="3">3張</option>
+                        <option value="4">4張</option>
+                        <option value="5">5張</option>
+                      </select>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: flex-start;">
+                      <label for="ai-generate-size-select" style="font-size:0.9em;color:#666;">尺寸</label>
+                      <select id="ai-generate-size-select" style="margin-top:4px; padding:4px 8px; border-radius:4px; border:1px solid #ccc;">
+                        <option value="360">360x360</option>
+                        <option value="512" selected>512x512</option>
+                        <option value="1024">1024x1024</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div style="margin-top: 12px; display: flex; align-items: center; gap: 8px;">
+                    <input type="checkbox" id="ai-generate-add-detail" checked style="margin:0;">
+                    <label for="ai-generate-add-detail" style="font-size:0.9em;color:#666;margin:0;">自動加細節</label>
+                  </div>
+                  <div style="margin-top: 12px; display: flex; align-items: center; gap: 8px;">
+                    <input type="file" id="prompt-image-upload" accept="image/*" style="display:none;">
+                    <button id="prompt-image-btn" type="button" style="background:#e9f3ff;color:#1a73e8;border:1px solid #cfe1ff;border-radius:6px;padding:8px 10px;font-size:0.95em;cursor:pointer;">圖片生成文字（作為建議）</button>
+                    <span id="prompt-image-status" style="font-size:0.9em;color:#666;"></span>
+                  </div>
+                </div>
+                <button type="submit" class="start-button" style="margin-top: 0.5rem;">開始生成</button>
+                
+              
+              <!-- 自動裁切狀態顯示 -->
+              <div id="auto-crop-status" style="margin-top: 16px; padding: 12px; background: #f0f8ff; border-radius: 6px; border: 1px solid #b3d9ff; display: none;">
+                <div style="font-size: 0.9em; color: #0066cc; display: flex; align-items: center; gap: 8px;">
+                  <div style="width: 12px; height: 12px; border-radius: 50%; background: #0066cc; animation: pulse 1.5s infinite;"></div>
+                  <span id="auto-crop-text">正在自動裁切圖片...</span>
+                </div>
+              </div>
+              
+              <style>
+                @keyframes pulse {
+                  0% { opacity: 1; }
+                  50% { opacity: 0.5; }
+                  100% { opacity: 1; }
+                }
+              </style>
+              <div class="ai-side-image-list-wrapper" style="width:100%;display:flex;flex-direction:column;align-items:center;margin-top:10px;">
+                <div class="ai-side-image-list" id="ai-side-image-list" style="width:100%;min-height:60px;display:flex;flex-direction:row;align-items:center;gap:12px;overflow-x:auto;padding:8px 0;"></div>
+              </div>
+            </div>
+            <div class="tab-panel" id="tab-assets">
+              <div id="assets-list" style="display:flex;flex-wrap:wrap;gap:16px;padding:10px 0;"></div>
+            </div>
+            <div class="tab-panel" id="tab-history">
+              <div class="sam-container">
+                <div class="sam-control-section">
+                  <h3 style="margin-bottom: 16px; color: #333; font-size: 1.1em;">一鍵分離物件</h3>
+                  <button id="sam-one-click-btn" type="button" style="width: 100%; background: #4a90e2; color: white; border: none; border-radius: 6px; padding: 12px 0; font-size: 1em; cursor: pointer; margin-bottom: 8px;">一鍵分離（低密度）</button>
+                  <div id="sam-status" style="margin-bottom: 16px; padding: 8px; border-radius: 6px; background: #f8f9fa; border: 1px solid #e9ecef; display: none;">
+                    <span id="sam-status-text" style="font-size: 0.9em; color: #666;">準備就緒</span>
+                  </div>
+                </div>
+                <div class="sam-masks-section" style="display: none;">
+                  <h4 style="margin-bottom: 12px; color: #333; font-size: 1em;">已偵測的物件</h4>
+                  <div id="sam-masks-list" style="max-height: 300px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 6px; padding: 8px; background: #fafafa;">
+                    <p style="text-align: center; color: #999; font-size: 0.9em;">尚未生成分割結果</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-panel" id="tab-lama">
+              <div class="sam-container">
+                <div class="sam-control-section">
+                  <h3 style="margin-bottom: 16px; color: #333; font-size: 1.1em;">背景修補</h3>
+
+                  
+
+                  <div style="margin-bottom: 12px;">
+                    <label style="font-size: 0.9em; color: #666; display: block; margin-bottom: 6px;">工具選擇</label>
+                    <div style="display:flex;gap:8px;margin-bottom:8px;">
+                      <button id="lama-select-btn" type="button" style="flex:1; background: #6c757d; color: white; border: none; border-radius: 4px; padding: 8px 0; font-size: 0.9em; cursor: pointer;">鼠標模式</button>
+                    </div>
+                    <div style="display:flex;gap:8px;margin-bottom:8px;">
+                      <button id="lama-box-btn" type="button" style="flex:1; background: #4a90e2; color: white; border: none; border-radius: 4px; padding: 8px 0; font-size: 0.9em; cursor: pointer;">方框</button>
+                      <button id="lama-brush-btn" type="button" style="flex:1; background: #6c63ff; color: white; border: none; border-radius: 4px; padding: 8px 0; font-size: 0.9em; cursor: pointer;">畫筆</button>
+                    </div>
+                    
+                    <div style="margin-bottom: 12px;">
+                      <label style="font-size: 0.9em; color: #666; display: block; margin-bottom: 6px;">筆刷大小</label>
+                      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                        <input type="range" id="lama-brush-size" min="4" max="80" value="24" style="flex:1;" />
+                        <span id="lama-brush-size-val" style="font-size:0.85em;color:#666;">24</span>
+                      </div>
+                    </div>
+
+                    <div style="display:flex;gap:8px;margin-bottom:8px;">
+                      <button id="lama-eraser-btn" type="button" style="flex:1; background: #dc3545; color: white; border: none; border-radius: 4px; padding: 8px 0; font-size: 0.9em; cursor: pointer;">橡皮擦</button>
+                      <button id="lama-clear-btn" type="button" style="flex:1; background: #ffc107; color: #212529; border: none; border-radius: 6px; padding: 10px 0; font-size: 0.9em; cursor: pointer;">清除遮罩</button>
+                    </div>
+                  </div>
+
+                  <div style="margin-bottom: 12px;">
+                    <div style="display:flex;gap:8px;">
+                      <button id="lama-inpaint-btn" type="button" style="flex:1; background: #28a745; color: white; border: none; border-radius: 6px; padding: 10px 0; font-size: 0.9em; cursor: pointer;">處理補背景</button>
+                    </div>
+                  </div>
+
+                  <div id="lama-status" style="margin-top: 12px; padding: 8px; border-radius: 4px; display: none;">
+                    <div id="lama-status-text" style="font-size: 0.9em; margin-bottom: 6px;"></div>
+                    <div id="lama-progress" style="width: 100%; height: 4px; background: #e9ecef; border-radius: 2px; overflow: hidden;">
+                      <div id="lama-progress-bar" style="height: 100%; background: #007bff; width: 0%; transition: width 0.3s ease;"></div>
+                    </div>
+                  </div>
+
+                  
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="editor-content-right">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="tool-button" id="select-btn" title="選取">選取</button>
+              <button class="tool-button" id="move-btn" title="移動">移動</button>
+              <button class="tool-button" id="zoom-in-btn" title="放大">放大</button>
+              <button class="tool-button" id="zoom-out-btn" title="縮小">縮小</button>
+              <button class="tool-button" id="rotate-btn" title="旋轉">旋轉</button>
+              <button class="tool-button" id="flip-btn" title="水平翻轉">水平翻轉</button>
+              <button class="tool-button" id="delete-btn" title="刪除">刪除</button>
+              <button class="tool-button" id="text-tool-btn" title="加入文字">加入文字</button>
+              <button class="tool-button" id="zoom-reset-btn" title="復原">復原</button>
+              <button class="tool-button" id="zoom-undo-btn" title="回到上一步">回上一步</button>
+              <button class="tool-button" id="download-btn" title="下載圖片">下載圖片</button>
+            </div>
+          </div>
+          <div id="canvas-container">
+            <div id="editorCanvas" class="canvas-wrapper">
+              <div class="canvas-placeholder">
+                請上傳圖片
+              </div>
+            </div>
+            <!-- 文字輸入浮動面板（畫布內輸入） -->
+            <div id="text-editor-overlay" style="position:fixed; display:none; z-index:30000; background: rgba(255,255,255,0.98); border: 1px solid #ddd; border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,0.15); padding: 10px; gap: 8px; align-items: center; backdrop-filter: blur(2px);">
+              <textarea id="text-editor-input" placeholder="在此輸入文字..." style="min-width: 260px; min-height: 60px; max-width: 420px; max-height: 180px; border: 1px solid #ccc; border-radius: 6px; padding: 8px 10px; font-size: 18px; line-height: 1.5; resize: both; outline: none; background:#fff; color:#222;"></textarea>
+              <div style="display:flex; gap:10px; align-items:center; margin-top:8px; flex-wrap:wrap;">
+                <label style="font-size:12px;color:#666;">字體大小</label>
+                <input id="text-editor-size" type="range" min="12" max="128" value="24" style="width:140px;">
+                <span id="text-editor-size-val" style="font-size:12px;color:#666; width:32px; text-align:right;">24</span>
+                <label style="font-size:12px;color:#666; margin-left:8px;">顏色</label>
+                <input id="text-editor-color" type="color" value="#111111" style="width:36px;height:28px;border:none;background:transparent;">
+                <div style="flex:1"></div>
+                <button id="text-editor-confirm" type="button" style="background:#1a73e8;color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer;">確定</button>
+                <button id="text-editor-cancel" type="button" style="background:#eee;color:#333;border:1px solid #ddd;border-radius:6px;padding:6px 12px;cursor:pointer;">取消</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 教學引導系統 -->
+    <button class="tutorial-btn" onclick="startTutorial()" style="position:fixed;top:20px;right:20px;background:#222;color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:14px;cursor:pointer;z-index:9998;">開始介紹</button>
+    <div class="tutorial-overlay" id="tutorialOverlay" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.8);z-index:9999;display:none;cursor:pointer;">
+      <div class="tutorial-highlight" id="tutorialHighlight" style="position:absolute;border:3px solid #4a90e2;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,0.8);z-index:10000;pointer-events:none;background:rgba(74,144,226,0.1);"></div>
+      <div class="tutorial-text" id="tutorialText" style="position:fixed;top:20px;left:20px;background:#000;color:#fff;padding:15px 20px;border-radius:8px;font-size:16px;max-width:300px;z-index:10001;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,0.3);"></div>
+    </div>
+  </body>
+  <script>
+    // 教學引導系統 for 圖片編輯介面
+    const tutorialSteps = [
+      {
+        element: '.tab-bar',
+        text: '這裡可以切換不同的功能分頁，例如AI生圖、圖片、素材、檔案。'
+      },
+      {
+        element: '#upload-image-btn',
+        text: '點擊這裡可以上傳你想編輯的圖片。'
+      },
+      {
+        element: '#canvas-container',
+        text: '這裡是圖片編輯區，可以拖曳、放大、縮小、移動物件。'
+      },
+      {
+        element: '.toolbar',
+        text: '這裡有各種工具按鈕，包含放大、縮小、復原、下載等功能。'
+      }
+    ];
+    let currentStep = 0;
+    let tutorialShown = localStorage.getItem('editorTutorialShown') === 'true';
+    function startTutorial() {
+      currentStep = 0;
+      showTutorialStep();
+    }
+    function showTutorialStep() {
+      if (currentStep >= tutorialSteps.length) {
+        endTutorial();
+        return;
+      }
+      const step = tutorialSteps[currentStep];
+      const element = document.querySelector(step.element);
+      if (!element) {
+        currentStep++;
+        showTutorialStep();
+        return;
+      }
+      const overlay = document.getElementById('tutorialOverlay');
+      const highlight = document.getElementById('tutorialHighlight');
+      const text = document.getElementById('tutorialText');
+      overlay.style.display = 'block';
+      overlay.style.pointerEvents = 'none'; // 不阻擋點擊
+      const rect = element.getBoundingClientRect();
+      highlight.style.top = rect.top - 5 + 'px';
+      highlight.style.left = rect.left - 5 + 'px';
+      highlight.style.width = rect.width + 10 + 'px';
+      highlight.style.height = rect.height + 10 + 'px';
+      text.textContent = step.text;
+      overlay.onclick = function() {
+        currentStep++;
+        showTutorialStep();
+      };
+    }
+    function endTutorial() {
+      const ov = document.getElementById('tutorialOverlay');
+      ov.style.display = 'none';
+      ov.style.pointerEvents = 'none';
+      tutorialShown = true;
+      localStorage.setItem('editorTutorialShown', 'true');
+    }
+    window.onload = function() {
+      // 預設不自動開啟教學引導，避免遮擋按鈕導致無法點擊
+      // 如需引導，手動點擊「開始介紹」按鈕即可
+      
+      // 讀取 localStorage 的圖片並顯示
+      loadImageFromLocalStorage();
+      
+      // 載入 static/generated_images 目錄中的圖片
+      loadGeneratedImages();
+    };
+    
+    // 載入 localStorage 中的圖片
+    function loadImageFromLocalStorage() {
+      const src = localStorage.getItem('previewImageSrc');
+      if (src) {
+        // 顯示到原圖片預覽區
+        const originalPreview = document.getElementById('ai-original-preview');
+        if (originalPreview) {
+          originalPreview.innerHTML = `<img src="${src}" style="max-width:95%;max-height:95%;border-radius:12px;">`;
+        }
+        
+        // 顯示到 AI物件生成的預覽區（假設這是去背後的物件）
+        const preview = document.getElementById('ai-image-preview');
+        if (preview) {
+          preview.innerHTML = `<img src="${src}" style="max-width:95%;max-height:95%;border-radius:12px;">`;
+        }
+        
+        // 加入素材區
+        if (window.materialAssets && !window.materialAssets.includes(src)) {
+          window.materialAssets.push(src);
+          refreshAssetsList();
+        }
+        
+        // 清除 localStorage，避免重複載入
+        localStorage.removeItem('previewImageSrc');
+      }
+    }
+    
+    // 載入 static/generated_images 目錄中的圖片
+    async function loadGeneratedImages() {
+      try {
+        // 呼叫 API 獲取 generated_images 目錄中的圖片列表
+        const response = await fetch('/objectGen/get_generated_images');
+        const data = await response.json();
+        
+        if (response.ok && data.status === 'success') {
+          const imageUrls = data.image_urls || [];
+          
+          // 將圖片加入素材區
+          imageUrls.forEach(url => {
+            if (!window.materialAssets.includes(url)) {
+              window.materialAssets.push(url);
+            }
+          });
+          
+          // 刷新素材列表
+          refreshAssetsList();
+          
+          console.log(`載入了 ${imageUrls.length} 張生成的圖片`);
+        }
+      } catch (error) {
+        console.error('載入生成圖片時發生錯誤:', error);
+        // 如果 API 失敗，嘗試直接載入已知的圖片
+        loadFallbackImages();
+      }
+    }
+    
+    // 備用載入方法：直接載入已知的圖片
+    function loadFallbackImages() {
+      const fallbackImages = [
+        '/static/generated/generated_image_d6b8e4da.png',
+        '/static/generated/generated_image_d0d4e79a.png',
+        '/static/generated/generated_image_a5283275.png',
+        '/static/generated/generated_image_53c2f7be.png',
+        '/static/generated/generated_image_41408733.png',
+        '/static/generated/generated_image_2000cd10.png'
+      ];
+      
+      fallbackImages.forEach(url => {
+        if (!window.materialAssets.includes(url)) {
+          window.materialAssets.push(url);
+        }
+      });
+      
+      refreshAssetsList();
+      console.log(`載入了 ${fallbackImages.length} 張備用圖片`);
+    }
+    // --- 素材管理 ---
+    window.materialAssets = [];
+    // 產生物件時加入素材
+    document.getElementById('ai-generate-form').onsubmit = async function(e) {
+      e.preventDefault();
+      
+      const preview = document.getElementById('ai-image-preview');
+      const prompt = document.getElementById('ai-generate-textarea').value;
+      const detail = document.getElementById('ai-generate-detail-select').value;
+      const num = document.getElementById('ai-generate-num-select').value;
+      const size = document.getElementById('ai-generate-size-select').value;
+      
+      if (!prompt.trim()) {
+        // 使用者未輸入提示詞時，靜默返回，不顯示彈窗
+        return;
+      }
+      
+      // 顯示載入狀態
+      preview.innerHTML = '<span>生成物件中...</span>';
+      
+      try {
+        // 準備請求資料
+        const requestData = {
+          prompt: prompt,
+          detail_level: detail,
+          num_images: parseInt(num, 10),
+          object_size: parseInt(size, 10),
+          remove_background: false,
+          add_detail: true
+        };
+        
+        // 呼叫 API
+        const response = await fetch('/objectGen/generate_object', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(requestData)
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.status === 'success') {
+          // 生成成功
+          window.aiGeneratedImageUrls = data.image_urls || [];
+          
+          if (window.aiGeneratedImageUrls.length > 0) {
+            // 顯示第一張圖片到物件預覽區
+            preview.innerHTML = `<img src="${window.aiGeneratedImageUrls[0]}" style="max-width:95%;max-height:95%;border-radius:12px;" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\'color:red;\'>圖片載入失敗</span>';">`;
+            window.aiLastSelectedIdx = 0;
+            
+            // 如果有原圖片，也顯示到原圖片預覽區
+            const originalPreview = document.getElementById('ai-original-preview');
+            if (originalPreview && originalPreview.querySelector('img')) {
+              // 保持原圖片不變
+            } else {
+              // 如果沒有原圖片，顯示生成的圖片作為原圖片
+              originalPreview.innerHTML = `<img src="${window.aiGeneratedImageUrls[0]}" style="max-width:95%;max-height:95%;border-radius:12px;" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\'color:red;\'>圖片載入失敗</span>';">`;
+            }
+            
+            // 更新縮圖區
+            const sideList = document.getElementById('ai-side-image-list');
+            sideList.innerHTML = '';
+            
+            window.aiGeneratedImageUrls.forEach((url, idx) => {
+              const img = document.createElement('img');
+              img.src = url;
+              img.className = 'side-image-thumb' + (idx === 0 ? ' selected' : '');
+              img.style.width = '60px';
+              img.style.height = '60px';
+              img.style.objectFit = 'cover';
+              img.style.borderRadius = '8px';
+              img.style.border = idx === 0 ? '3px solid #4a90e2' : '2px solid transparent';
+              img.style.cursor = 'pointer';
+              
+              // 添加圖片載入錯誤處理
+              img.onerror = function() {
+                console.error(`圖片載入失敗: ${url}`);
+                this.style.display = 'none';
+                // 顯示錯誤提示
+                const errorDiv = document.createElement('div');
+                errorDiv.style.cssText = 'width:60px;height:60px;background:#f0f0f0;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#999;border:2px solid #ddd;';
+                errorDiv.textContent = '載入失敗';
+                sideList.appendChild(errorDiv);
+              };
+              
+              img.onclick = function() {
+                // 移除所有選取
+                sideList.querySelectorAll('img').forEach(e => {e.classList.remove('selected');e.style.border='2px solid transparent';});
+                img.classList.add('selected');
+                img.style.border = '3px solid #4a90e2';
+                preview.innerHTML = `<img src="${url}" style="max-width:95%;max-height:95%;border-radius:12px;" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\'color:red;\'>圖片載入失敗</span>';">`;
+                window.aiLastSelectedIdx = idx;
+              };
+              sideList.appendChild(img);
+            });
+            
+            // 加入素材區
+            window.aiGeneratedImageUrls.forEach(url => {
+              window.materialAssets.push(url);
+            });
+            refreshAssetsList();
+            
+            // 自動執行圖片切割功能
+            setTimeout(() => {
+              autoCropGeneratedImages();
+            }, 1000); // 延遲1秒確保圖片載入完成
+            
+          } else {
+            preview.innerHTML = '<span>生成失敗，沒有圖片返回</span>';
+          }
+        } else {
+          // 生成失敗
+          const errorMsg = data.error || '生成物件時發生錯誤';
+          const detailMsg = data.detail ? ` (${data.detail})` : '';
+          preview.innerHTML = `<span style="color: red;">${errorMsg}${detailMsg}</span>`;
+          console.error('API 錯誤:', data);
+        }
+      } catch (error) {
+        console.error('生成物件時發生錯誤:', error);
+        preview.innerHTML = '<span style="color: red;">生成物件時發生網路錯誤</span>';
+      }
+    };
+    // 上傳物件時加入素材
+    const aiUploadBtn = document.getElementById('ai-upload-btn');
+    const aiUploadInput = document.getElementById('ai-upload-img');
+    const aiPreview = document.getElementById('ai-image-preview');
+    
+    aiUploadBtn.onclick = function() {
+      aiUploadInput.click();
+    };
+    
+    aiUploadInput.onchange = async function(e) {
+      const file = e.target.files[0];
+      if (file && file.type.startsWith('image/')) {
+        // 檢查檔案大小
+        if (file.size > 5 * 1024 * 1024) {
+          alert('檔案大小不能超過 5MB');
+          return;
+        }
+        
+        // 顯示載入狀態
+        aiPreview.innerHTML = '<span>上傳物件中...</span>';
+        
+        // 先顯示原圖片
+        const originalPreview = document.getElementById('ai-original-preview');
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          originalPreview.innerHTML = `<img src="${e.target.result}" style="max-width:95%;max-height:95%;border-radius:12px;">`;
+        };
+        reader.readAsDataURL(file);
+        
+        try {
+          // 準備 FormData
+          const formData = new FormData();
+          formData.append('file', file);
+          formData.append('crop', 'true'); // 圖片編輯頁面需要裁切
+          
+          // 呼叫上傳 API
+          const response = await fetch('/objectGen/upload_object', {
+            method: 'POST',
+            body: formData
+          });
+          
+          const data = await response.json();
+          
+          if (response.ok && data.status === 'success') {
+            // 上傳成功
+            const fileUrl = data.file_url;
+            
+            // 顯示去背後的物件圖片
+            aiPreview.innerHTML = `<img src="${fileUrl}" style="max-width:95%;max-height:95%;border-radius:12px;">`;
+            window.aiLastSelectedIdx = -1;
+            
+            // 顯示裁切按鈕
+            const cropContainer = document.getElementById('crop-button-container');
+            if (cropContainer) {
+              cropContainer.style.display = 'block';
+            }
+            
+            // 儲存當前圖片URL供裁切使用
+            window.currentObjectUrl = fileUrl;
+            
+            // 清除縮圖區的選取狀態
+            document.querySelectorAll('#ai-side-image-list img').forEach(e => {
+              e.classList.remove('selected');
+              e.style.border = '2px solid transparent';
+            });
+            
+            // 加入素材區
+            window.materialAssets.push(fileUrl);
+            refreshAssetsList();
+            
+          } else {
+            // 上傳失敗
+            const errorMsg = data.error || '上傳物件時發生錯誤';
+            aiPreview.innerHTML = `<span style="color: red;">${errorMsg}</span>`;
+          }
+        } catch (error) {
+          console.error('上傳物件時發生錯誤:', error);
+          aiPreview.innerHTML = '<span style="color: red;">上傳物件時發生網路錯誤</span>';
+        }
+      } else {
+        alert('請選擇有效的圖片檔案');
+      }
+    };
+    // 裁切物件按鈕事件
+    const cropObjectBtn = document.getElementById('crop-object-btn');
+    if (cropObjectBtn) {
+      cropObjectBtn.addEventListener('click', async function() {
+        if (!window.currentObjectUrl) {
+          alert('沒有可裁切的物件');
+          return;
+        }
+        
+        const button = this;
+        const originalText = button.textContent;
+        button.textContent = '裁切中...';
+        button.disabled = true;
+        
+        try {
+          const response = await fetch('/objectGen/crop_uploaded_image', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              image_url: window.currentObjectUrl
+            })
+          });
+          
+          const data = await response.json();
+          
+          if (response.ok && data.status === 'success') {
+            // 裁切成功，更新預覽
+            const aiPreview = document.getElementById('ai-image-preview');
+            aiPreview.innerHTML = `<img src="${data.file_url}" style="max-width:95%;max-height:95%;border-radius:12px;">`;
+            
+            // 更新當前物件URL
+            window.currentObjectUrl = data.file_url;
+            
+            // 加入素材區
+            window.materialAssets.push(data.file_url);
+            refreshAssetsList();
+            
+            alert('物件裁切成功！');
+          } else {
+            alert('裁切失敗: ' + (data.error || '未知錯誤'));
+          }
+        } catch (error) {
+          console.error('裁切物件時發生錯誤:', error);
+          alert('裁切物件時發生網路錯誤');
+        } finally {
+          button.textContent = originalText;
+          button.disabled = false;
+        }
+      });
+    }
+    
+    // 素材區刷新
+    function refreshAssetsList() {
+      const assetsList = document.getElementById('assets-list');
+      if (!assetsList) return;
+      assetsList.innerHTML = '';
+      window.materialAssets.forEach(url => {
+        const img = document.createElement('img');
+        img.src = url;
+        img.style.width = '100px';
+        img.style.height = '100px';
+        img.style.objectFit = 'cover';
+        img.style.borderRadius = '8px';
+        img.style.border = '1.5px solid #ccc';
+        img.style.background = '#fafafa';
+        img.style.cursor = 'pointer';
+        img.onclick = function() {
+          showAssetPreview(url);
+        };
+        // 支援拖曳到畫布
+        img.setAttribute('draggable', 'true');
+        img.ondragstart = function(e) {
+          e.dataTransfer.setData('text/plain', url);
+        };
+        assetsList.appendChild(img);
+      });
+    }
+    // 放大預覽彈窗
+    function showAssetPreview(url) {
+      let modal = document.getElementById('asset-preview-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'asset-preview-modal';
+        modal.style.position = 'fixed';
+        modal.style.top = '0';
+        modal.style.left = '0';
+        modal.style.width = '100vw';
+        modal.style.height = '100vh';
+        modal.style.background = 'rgba(0,0,0,0.7)';
+        modal.style.display = 'flex';
+        modal.style.alignItems = 'center';
+        modal.style.justifyContent = 'center';
+        modal.style.zIndex = '20000';
+        modal.onclick = function(e) {
+          if (e.target === modal) modal.style.display = 'none';
+        };
+        const img = document.createElement('img');
+        img.style.maxWidth = '80vw';
+        img.style.maxHeight = '80vh';
+        img.style.borderRadius = '12px';
+        img.style.boxShadow = '0 4px 24px rgba(0,0,0,0.25)';
+        img.id = 'asset-preview-img';
+        modal.appendChild(img);
+        document.body.appendChild(modal);
+      }
+      const img = document.getElementById('asset-preview-img');
+      img.src = url;
+      document.getElementById('asset-preview-modal').style.display = 'flex';
+    }
+    // 分頁切換時刷新素材區
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (this.dataset.tab === 'assets') {
+          refreshAssetsList();
+        }
+      });
+    });
+    
+    // ====== 圖片切割功能 ======
+    let currentImageData = null;
+    let selectedMasks = [];
+    let maskChoices = [];
+    
+
+    
+    // 自動裁切生成的圖片
+    async function autoCropGeneratedImages() {
+      if (!window.aiGeneratedImageUrls || window.aiGeneratedImageUrls.length === 0) {
+        return;
+      }
+      
+      console.log('開始自動裁切生成的圖片...');
+      
+      // 顯示自動裁切狀態
+      const statusDiv = document.getElementById('auto-crop-status');
+      const statusText = document.getElementById('auto-crop-text');
+      statusDiv.style.display = 'block';
+      statusText.textContent = `正在自動裁切 ${window.aiGeneratedImageUrls.length} 張圖片...`;
+      
+      // 對每張生成的圖片進行裁切
+      for (let i = 0; i < window.aiGeneratedImageUrls.length; i++) {
+        const imageUrl = window.aiGeneratedImageUrls[i];
+        
+        try {
+          // 載入圖片並轉換為 base64
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          
+          img.onload = async function() {
+            try {
+              // 創建 canvas 並繪製圖片
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              canvas.width = img.naturalWidth;
+              canvas.height = img.naturalHeight;
+              ctx.drawImage(img, 0, 0);
+              const imageData = canvas.toDataURL('image/png');
+              
+              // 生成語意遮罩
+              const maskResponse = await fetch('/objectGen/semantic_masks', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                  image_data: imageData,
+                  points_per_side: 16  // 使用新的預設值
+                })
+              });
+              
+              const maskData = await maskResponse.json();
+              
+              if (maskResponse.ok && maskData.status === 'success' && maskData.choices && maskData.choices.length > 0) {
+                // 自動選擇所有遮罩進行裁切
+                const selectedMasks = maskData.choices.map((choice, idx) => idx);
+                
+                if (selectedMasks.length > 0) {
+                  // 裁切物件
+                  const cropResponse = await fetch('/objectGen/crop_objects', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                      selected: selectedMasks
+                    })
+                  });
+                  
+                  const cropData = await cropResponse.json();
+                  
+                  if (cropResponse.ok && cropData.status === 'success') {
+                    // 將裁切後的物件加入素材區
+                    cropData.objects.forEach(objData => {
+                      if (!window.materialAssets.includes(objData)) {
+                        window.materialAssets.push(objData);
+                      }
+                    });
+                    
+                    refreshAssetsList();
+                    console.log(`圖片 ${i + 1} 自動裁切完成，新增 ${cropData.objects.length} 個物件`);
+                    
+                    // 更新狀態文字
+                    statusText.textContent = `圖片 ${i + 1}/${window.aiGeneratedImageUrls.length} 裁切完成，新增 ${cropData.objects.length} 個物件`;
+                  }
+                }
+              }
+            } catch (error) {
+              console.error(`自動裁切圖片 ${i + 1} 時發生錯誤:`, error);
+            }
+          };
+          
+          img.onerror = function() {
+            console.error(`無法載入圖片: ${imageUrl}`);
+          };
+          
+          img.src = imageUrl;
+          
+          // 等待圖片載入完成
+          await new Promise((resolve) => {
+            if (img.complete) {
+              resolve();
+            } else {
+              img.onload = resolve;
+              img.onerror = resolve;
+            }
+          });
+          
+        } catch (error) {
+          console.error(`處理圖片 ${i + 1} 時發生錯誤:`, error);
+        }
+      }
+      
+      console.log('自動裁切完成');
+      
+      // 隱藏狀態顯示
+      setTimeout(() => {
+        statusDiv.style.display = 'none';
+      }, 3000); // 3秒後隱藏
+    }
+    
+    // 工具列按鈕功能
+    const semanticMaskBtn = document.getElementById('semantic-mask-btn');
+    if (semanticMaskBtn) semanticMaskBtn.addEventListener('click', function() {
+      // 手動觸發自動裁切功能
+      if (window.aiGeneratedImageUrls && window.aiGeneratedImageUrls.length > 0) {
+        autoCropGeneratedImages();
+      } else {
+        alert('請先生成圖片');
+      }
+    });
+    
+    const cropObjectsBtn = document.getElementById('crop-objects-btn');
+    if (cropObjectsBtn) cropObjectsBtn.addEventListener('click', function() {
+      // 手動觸發自動裁切功能
+      if (window.aiGeneratedImageUrls && window.aiGeneratedImageUrls.length > 0) {
+        autoCropGeneratedImages();
+      } else {
+        alert('請先生成圖片');
+      }
+    });
+    
+    const combineMasksBtn_1 = document.getElementById('combine-masks-btn');
+    if (combineMasksBtn_1) combineMasksBtn_1.addEventListener('click', async function() {
+      // 檢查是否在SAM分割模式
+      if (samCurrentImage && samMasks.length > 0) {
+        // SAM分割模式
+        if (selectedMaskIndices.length < 2) {
+          alert('請至少選擇2個遮罩進行合併');
+          return;
+        }
+        
+        const statusText = document.getElementById('sam-status-text');
+        statusText.textContent = '正在合併遮罩...';
+        
+        try {
+          const response = await fetch('/segment_anything/combine_masks', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              mask_indices: selectedMaskIndices
+            })
+          });
+          
+          const data = await response.json();
+          
+          if (response.ok && data.status === 'success') {
+            // 將合併後的圖片加入素材區
+            window.materialAssets.push(data.combined_mask);
+            refreshAssetsList();
+            statusText.textContent = '物件合併成功並加入素材區';
+          } else {
+            statusText.textContent = `合併物件失敗: ${data.error || '未知錯誤'}`;
+          }
+        } catch (error) {
+          console.error('合併遮罩時發生錯誤:', error);
+          statusText.textContent = '合併遮罩時發生網路錯誤';
+        }
+      } else {
+        // objectGen模式
+        if (selectedMasks.length < 2) {
+          alert('請至少選擇 2 個遮罩進行合併');
+          return;
+        }
+        
+        try {
+          const response = await fetch('/objectGen/combine_masks', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              selected: selectedMasks
+            })
+          });
+          
+          const data = await response.json();
+          
+          if (response.ok && data.status === 'success') {
+            // 將合併後的遮罩加入素材區
+            window.materialAssets.push(data.image_data);
+            refreshAssetsList();
+            alert('遮罩合併成功並加入素材區');
+          } else {
+            alert('合併失敗: ' + (data.error || '未知錯誤'));
+          }
+        } catch (error) {
+          console.error('合併遮罩時發生錯誤:', error);
+          alert('合併遮罩時發生網路錯誤');
+        }
+      }
+    });
+    
+    (function bindMaskOutlinesBtn(){
+      const btn = document.getElementById('mask-outlines-btn');
+      if (!btn) return;
+      btn.addEventListener('click', async function() {
+        try {
+          const response = await fetch('/objectGen/mask_outlines');
+          const data = await response.json();
+          
+          if (response.ok && data.status === 'success') {
+            // 將輪廓圖加入素材區
+            window.materialAssets.push(data.image_data);
+            refreshAssetsList();
+            alert('輪廓圖已加入素材區');
+          } else {
+            alert('獲取輪廓失敗: ' + (data.error || '未知錯誤'));
+          }
+        } catch (error) {
+          console.error('獲取輪廓時發生錯誤:', error);
+          alert('獲取輪廓時發生網路錯誤');
+        }
+      });
+    })();
+    
+    // ====== SAM 分割功能 ======
+    let samCurrentImage = null;
+    let samMasks = []; // 儲存分割結果（包含遮罩和實際物件）
+    let selectedMaskIndices = []; // 選中的分割結果索引
+    let samMode = 'auto'; // 'auto' 或 'manual'
+    let isSamActive = false;
+    
+    // 初始化SAM功能
+    function initSAMFeatures() {
+      // 設置初始狀態
+      const statusDiv = document.getElementById('sam-status');
+      const statusText = document.getElementById('sam-status-text');
+      
+      if (statusDiv && statusText) {
+        statusDiv.style.display = 'block';
+        statusText.textContent = 'SAM分割功能已準備就緒，請選擇分割模式並載入畫布圖片';
+      }
+      
+      // 設置模式選擇的初始值
+      const modeSelect = document.getElementById('sam-mode-select');
+      if (modeSelect) {
+        modeSelect.value = 'auto';
+        samMode = 'auto';
+      }
+    }
+    
+    // 頁面載入完成後初始化SAM功能
+    document.addEventListener('DOMContentLoaded', function() {
+      initSAMFeatures();
+      const oneClickBtn = document.getElementById('sam-one-click-btn');
+      console.log('一鍵分離按鈕元素:', oneClickBtn);
+      if (oneClickBtn) {
+        console.log('正在綁定一鍵分離按鈕事件...');
+        oneClickBtn.addEventListener('click', async function(e) {
+          console.log('一鍵分離按鈕被點擊！');
+          e.preventDefault();
+          e.stopPropagation();
+          const statusDiv = document.getElementById('sam-status');
+          const statusText = document.getElementById('sam-status-text');
+          if (statusDiv) statusDiv.style.display = 'block';
+          if (statusText) statusText.textContent = '正在獲取畫布圖片...';
+
+          try {
+            // 取得畫布圖片
+            console.log('正在獲取畫布圖片...');
+            const canvasImageData = getCanvasImage();
+            console.log('畫布圖片數據:', canvasImageData ? '已獲取' : '未獲取');
+            if (!canvasImageData) {
+              if (statusText) statusText.textContent = '無法獲取畫布圖片，請先載入圖片';
+              alert('無法獲取畫布圖片，請先在右側畫布載入一張圖片');
+              return;
+            }
+
+            // 將 URL 轉為 base64（後端需要 base64 資料網址）
+            let imageDataToSend = canvasImageData;
+            if (typeof canvasImageData === 'string' && (canvasImageData.startsWith('http') || canvasImageData.startsWith('/'))) {
+              try {
+                const resp = await fetch(canvasImageData);
+                const blob = await resp.blob();
+                const reader = new FileReader();
+                imageDataToSend = await new Promise((resolve, reject) => {
+                  reader.onload = () => resolve(reader.result);
+                  reader.onerror = reject;
+                  reader.readAsDataURL(blob);
+                });
+              } catch (convErr) {
+                console.error('轉換圖片URL為base64失敗:', convErr);
+                if (statusText) statusText.textContent = '轉換圖片格式失敗，請重試或重新載入圖片';
+                alert('轉換圖片格式失敗，請重試或重新載入圖片');
+                return;
+              }
+            }
+
+            // 一鍵 API：載入 + 分離（低密度，輸出物件）
+            if (statusText) statusText.textContent = '正在一鍵載入並分離物件...';
+            const maskResp = await fetch('/segment_anything/one_click_segment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ image_data: imageDataToSend })
+            });
+            const maskData = await maskResp.json();
+            if (!maskResp.ok || maskData.status !== 'success') {
+              if (statusText) statusText.textContent = `分離物件失敗: ${maskData.error || '未知錯誤'}`;
+              alert(`分離物件失敗：${maskData.error || '請查看主控台或後端日誌'}`);
+              return;
+            }
+
+            // 渲染結果：顯示實際物件
+            const masksList = document.getElementById('sam-masks-list');
+            const section = document.querySelector('.sam-masks-section');
+            if (section) section.style.display = 'block';
+            if (masksList) masksList.innerHTML = '';
+            const objs = (maskData.objects || []);
+            if (!objs.length) {
+              if (statusText) statusText.textContent = '未偵測到可分離物件，試試更清晰或對比更高的圖片';
+              alert('未偵測到可分離物件');
+              return;
+            }
+            objs.forEach((m, idx) => {
+              const item = document.createElement('div');
+              item.style.cssText = 'display:flex;align-items:center;margin-bottom:8px;padding:8px;border:1px solid #ddd;border-radius:4px;background:white;';
+              const img = document.createElement('img');
+              img.src = m.object;
+              img.style.cssText = 'width:48px;height:48px;object-fit:cover;border-radius:4px;margin-right:8px;';
+              // 允許拖曳到畫布
+              img.setAttribute('draggable', 'true');
+              img.style.cursor = 'grab';
+              img.addEventListener('dragstart', (e) => {
+                const url = m.object || m.mask;
+                if (url) e.dataTransfer.setData('text/plain', url);
+              });
+              const info = document.createElement('div');
+              info.style.cssText = 'font-size:0.85em;color:#333;';
+              info.innerHTML = `物件 ${idx+1}<div style=\"color:#666;\">score: ${Number(m.score||0).toFixed(3)}</div>`;
+              item.appendChild(img);
+              item.appendChild(info);
+              // 點擊物件：加入畫布並存到素材區
+              item.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const url = m.object || m.mask;
+                if (!url) return;
+                if (window.addImageToStage) {
+                  window.addImageToStage(url, false);
+                }
+                if (window.materialAssets && !window.materialAssets.includes(url)) {
+                  window.materialAssets.push(url);
+                  if (typeof refreshAssetsList === 'function') refreshAssetsList();
+                }
+              });
+              // 滑入高亮畫布區域對應物件，滑出清除
+              item.addEventListener('mouseenter', () => {
+                const url = m.object || m.mask;
+                if (url && window.highlightSamObject) window.highlightSamObject(url);
+              });
+              item.addEventListener('mouseleave', () => {
+                if (window.clearSamHighlights) window.clearSamHighlights();
+              });
+              if (masksList) masksList.appendChild(item);
+            });
+            if (statusText) statusText.textContent = `完成，共偵測到 ${objs.length} 個物件`;
+          } catch (err) {
+            console.error(err);
+            if (statusText) statusText.textContent = '處理過程發生錯誤';
+            alert('處理過程發生錯誤，請查看主控台與後端日誌');
+          }
+        });
+      }
+    });
+    
+    // 獲取畫布圖片
+    function getCanvasImage() {
+      try {
+        // 1) 優先從 Konva 背景圖節點抓取（內容最準確）
+        if (window.layer && window.layer.findOne) {
+          const bgNode = window.layer.findOne('.background-image');
+          if (bgNode && bgNode.toDataURL) {
+            console.log('從Konva背景圖節點獲取圖片');
+            return bgNode.toDataURL();
+          }
+        }
+
+        // 2) 其次從 Konva 舞台匯出
+        if (window.stage && window.stage.toDataURL) {
+          console.log('從Konva舞台獲取圖片');
+          return window.stage.toDataURL();
+        }
+        
+        // 3) 嘗試從Konva舞台的canvas元素獲取
+        const konvaCanvas = document.querySelector('.konvajs-content canvas');
+        if (konvaCanvas) {
+          console.log('從Konva canvas獲取圖片');
+          return konvaCanvas.toDataURL('image/png');
+        }
+        
+        // 4) 嘗試從任何canvas元素獲取
+        const canvas = document.querySelector('canvas');
+        if (canvas) {
+          console.log('從一般canvas獲取圖片');
+          return canvas.toDataURL('image/png');
+        }
+        
+        // 5) 嘗試從編輯器畫布獲取背景圖片
+        const editorCanvas = document.getElementById('editorCanvas');
+        if (editorCanvas) {
+          console.log('從編輯器畫布獲取圖片');
+          
+          // 檢查是否有背景圖片
+          const backgroundImage = editorCanvas.style.backgroundImage;
+          if (backgroundImage && backgroundImage !== 'none') {
+            // 提取背景圖片URL
+            const imageUrl = backgroundImage.replace(/url\(['"]?(.*?)['"]?\)/g, '$1');
+            console.log('找到背景圖片:', imageUrl);
+            return imageUrl;
+          }
+          
+          // 如果沒有背景圖片，創建一個臨時的canvas
+          const tempCanvas = document.createElement('canvas');
+          const ctx = tempCanvas.getContext('2d');
+          
+          // 設置canvas尺寸
+          tempCanvas.width = editorCanvas.offsetWidth || 800;
+          tempCanvas.height = editorCanvas.offsetHeight || 600;
+          
+          // 繪製白色背景
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+          
+          return tempCanvas.toDataURL('image/png');
+        }
+        
+        console.error('找不到可用的畫布元素');
+        return null;
+      } catch (error) {
+        console.error('獲取畫布圖片失敗:', error);
+        return null;
+      }
+    }
+    
+    // 載入畫布圖片到SAM
+    window.triggerLoadCanvasImage = async function() {
+      const statusDiv = document.getElementById('sam-status');
+      const statusText = document.getElementById('sam-status-text');
+      
+      statusDiv.style.display = 'block';
+      statusText.textContent = '正在獲取畫布圖片...';
+      
+      try {
+        const canvasImageData = getCanvasImage();
+        
+        if (!canvasImageData) {
+          statusText.textContent = '無法獲取畫布圖片，請確保畫布上有內容';
+          return;
+        }
+        
+        statusText.textContent = '正在載入圖片到SAM模型...';
+        
+        // 檢查圖片數據格式
+        let imageDataToSend = canvasImageData;
+        
+        // 如果是URL而不是base64，需要先轉換
+        if (canvasImageData.startsWith('http') || canvasImageData.startsWith('/')) {
+          try {
+            // 將URL轉換為base64
+            const response = await fetch(canvasImageData);
+            const blob = await response.blob();
+            const reader = new FileReader();
+            
+            imageDataToSend = await new Promise((resolve, reject) => {
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = reject;
+              reader.readAsDataURL(blob);
+            });
+          } catch (error) {
+            console.error('轉換圖片URL失敗:', error);
+            statusText.textContent = '轉換圖片格式失敗';
+            return;
+          }
+        }
+        
+        // 將canvas圖片數據發送到後端
+        const response = await fetch('/segment_anything/load_canvas_image', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            image_data: imageDataToSend
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.status === 'success') {
+          samCurrentImage = imageDataToSend;
+          statusText.textContent = `圖片已載入到SAM模型 (${data.image_size})，可以開始分割`;
+          
+          // 顯示控制項
+          document.getElementById('auto-generate-masks-btn').style.display = 'block';
+          document.getElementById('clear-masks-btn').style.display = 'block';
+          document.querySelector('.sam-masks-section').style.display = 'block';
+          
+          // 重置分割結果列表
+          samMasks = [];
+          selectedMaskIndices = [];
+          updateMasksList();
+          
+          // 如果當前是手動模式，啟用圈選功能
+          if (samMode === 'manual') {
+            enableCanvasSelection();
+          }
+          
+        } else {
+          statusText.textContent = `載入失敗: ${data.error}`;
+        }
+      } catch (error) {
+        console.error('載入畫布圖片時發生錯誤:', error);
+        statusText.textContent = '載入畫布圖片時發生網路錯誤';
+      }
+    };
+    
+    // 模式選擇
+    const samModeSelect = document.getElementById('sam-mode-select');
+    if (samModeSelect) samModeSelect.addEventListener('change', function() {
+      samMode = this.value;
+      const statusText = document.getElementById('sam-status-text');
+      
+      // 先禁用之前的模式
+      disableCanvasSelection();
+      
+      if (samMode === 'auto') {
+        statusText.textContent = '已選擇自動分割模式，將對整張圖片進行分割';
+      } else {
+        statusText.textContent = '已選擇手動圈選模式，請先載入畫布圖片，然後在畫布上圈選要分割的區域';
+      }
+    });
+    
+    // 顯示模式選擇
+    const samDisplayMode = document.getElementById('sam-display-mode');
+    if (samDisplayMode) samDisplayMode.addEventListener('change', function() {
+      // 當顯示模式改變時，更新遮罩列表
+      if (samMasks.length > 0) {
+        updateMasksList();
+      }
+    });
+    
+    // 啟用畫布圈選功能
+    function enableCanvasSelection() {
+      if (!samCurrentImage) {
+        alert('請先載入畫布圖片');
+        return;
+      }
+      
+      isSamActive = true;
+      
+      // 添加圈選功能到畫布
+      const editorCanvas = document.getElementById('editorCanvas');
+      const konvaCanvas = document.querySelector('.konvajs-content canvas');
+      const targetCanvas = konvaCanvas || editorCanvas;
+      
+      if (targetCanvas) {
+        targetCanvas.style.cursor = 'crosshair';
+        targetCanvas.addEventListener('mousedown', startSelection);
+        targetCanvas.addEventListener('mousemove', updateSelection);
+        targetCanvas.addEventListener('mouseup', endSelection);
+        
+        const statusText = document.getElementById('sam-status-text');
+        statusText.textContent = '手動圈選模式已啟用，請在畫布上拖拽圈選區域';
+      } else {
+        alert('找不到可用的畫布元素');
+      }
+    }
+    
+    // 禁用畫布圈選功能
+    function disableCanvasSelection() {
+      isSamActive = false;
+      
+      const editorCanvas = document.getElementById('editorCanvas');
+      const konvaCanvas = document.querySelector('.konvajs-content canvas');
+      const targetCanvas = konvaCanvas || editorCanvas;
+      
+      if (targetCanvas) {
+        targetCanvas.style.cursor = 'default';
+        targetCanvas.removeEventListener('mousedown', startSelection);
+        targetCanvas.removeEventListener('mousemove', updateSelection);
+        targetCanvas.removeEventListener('mouseup', endSelection);
+      }
+      
+      // 清除選擇框
+      const selectionBox = document.getElementById('sam-selection-box');
+      if (selectionBox) {
+        selectionBox.remove();
+      }
+    }
+    
+    // 圈選相關變數
+    let isSelecting = false;
+    let startX, startY, endX, endY;
+    let selectionBox = null;
+    
+    // 開始圈選
+    function startSelection(e) {
+      if (!isSamActive || samMode !== 'manual') return;
+      
+      e.preventDefault();
+      isSelecting = true;
+      
+      const rect = e.target.getBoundingClientRect();
+      startX = e.clientX - rect.left;
+      startY = e.clientY - rect.top;
+      endX = startX;
+      endY = startY;
+      
+      // 創建選擇框
+      selectionBox = document.createElement('div');
+      selectionBox.id = 'sam-selection-box';
+      selectionBox.style.cssText = `
+        position: absolute;
+        border: 3px solid #4a90e2;
+        background: rgba(74, 144, 226, 0.2);
+        pointer-events: none;
+        z-index: 1000;
+        box-shadow: 0 0 10px rgba(74, 144, 226, 0.5);
+      `;
+      
+      // 將選擇框添加到畫布容器
+      const canvasContainer = document.getElementById('canvas-container');
+      if (canvasContainer) {
+        canvasContainer.appendChild(selectionBox);
+      }
+    }
+    
+    // 更新圈選
+    function updateSelection(e) {
+      if (!isSelecting || !selectionBox) return;
+      
+      e.preventDefault();
+      const rect = e.target.getBoundingClientRect();
+      endX = e.clientX - rect.left;
+      endY = e.clientY - rect.top;
+      
+      const left = Math.min(startX, endX);
+      const top = Math.min(startY, endY);
+      const width = Math.abs(endX - startX);
+      const height = Math.abs(endY - startY);
+      
+      selectionBox.style.left = left + 'px';
+      selectionBox.style.top = top + 'px';
+      selectionBox.style.width = width + 'px';
+      selectionBox.style.height = height + 'px';
+    }
+    
+    // 結束圈選
+    function endSelection(e) {
+      if (!isSelecting || !selectionBox) return;
+      
+      e.preventDefault();
+      isSelecting = false;
+      
+      const rect = e.target.getBoundingClientRect();
+      endX = e.clientX - rect.left;
+      endY = e.clientY - rect.top;
+      
+      // 計算選擇區域
+      const left = Math.min(startX, endX);
+      const top = Math.min(startY, endY);
+      const width = Math.abs(endX - startX);
+      const height = Math.abs(endY - startY);
+      
+      // 如果選擇區域太小，忽略
+      if (width < 10 || height < 10) {
+        selectionBox.remove();
+        return;
+      }
+      
+      // 執行手動圈選分割
+      performManualSelection(left, top, width, height);
+    }
+    
+    // 執行手動圈選分割
+    async function performManualSelection(x, y, width, height) {
+      const statusText = document.getElementById('sam-status-text');
+      statusText.textContent = '正在處理圈選區域...';
+      
+      try {
+        // 獲取畫布實際尺寸和顯示尺寸的比例
+        const canvasContainer = document.getElementById('canvas-container');
+        const canvasElement = document.querySelector('.konvajs-content canvas') || document.querySelector('canvas');
+        
+        let scaleX = 1, scaleY = 1;
+        if (canvasElement) {
+          // 計算縮放比例
+          const displayWidth = canvasElement.offsetWidth;
+          const displayHeight = canvasElement.offsetHeight;
+          const actualWidth = canvasElement.width;
+          const actualHeight = canvasElement.height;
+          
+          scaleX = actualWidth / displayWidth;
+          scaleY = actualHeight / displayHeight;
+        }
+        
+        // 轉換座標到實際圖片尺寸
+        const actualX = Math.round(x * scaleX);
+        const actualY = Math.round(y * scaleY);
+        const actualWidth = Math.round(width * scaleX);
+        const actualHeight = Math.round(height * scaleY);
+        
+        console.log('圈選區域:', { x, y, width, height });
+        console.log('實際座標:', { actualX, actualY, actualWidth, actualHeight });
+        
+        const response = await fetch('/segment_anything/manual_select_mask', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            selection_box: [actualX, actualY, actualX + actualWidth, actualY + actualHeight]
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.status === 'success') {
+          samMasks = data.masks;
+          selectedMaskIndices = [];
+          updateMasksList();
+          statusText.textContent = `圈選分割成功，生成 ${samMasks.length} 個分割結果`;
+          
+          // 顯示分割結果區域
+          document.querySelector('.sam-masks-section').style.display = 'block';
+        } else {
+          statusText.textContent = `圈選分割失敗: ${data.error || '未知錯誤'}`;
+        }
+      } catch (error) {
+        console.error('圈選分割時發生錯誤:', error);
+        statusText.textContent = '圈選分割時發生網路錯誤';
+      }
+      
+      // 清除選擇框
+      if (selectionBox) {
+        selectionBox.remove();
+        selectionBox = null;
+      }
+    }
+    
+    // 自動生成遮罩
+    const autoGenMasksBtn = document.getElementById('auto-generate-masks-btn');
+    if (autoGenMasksBtn) autoGenMasksBtn.addEventListener('click', async function() {
+      if (!samCurrentImage) {
+        alert('請先載入畫布圖片');
+        return;
+      }
+      
+      const pointsPerSide = parseInt(document.getElementById('points-per-side').value);
+      const button = this;
+      const originalText = button.textContent;
+      const statusText = document.getElementById('sam-status-text');
+      
+      button.textContent = '生成中...';
+      button.disabled = true;
+      statusText.textContent = '正在生成遮罩，請稍候...';
+      
+      try {
+        const response = await fetch('/segment_anything/auto_generate_masks', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            points_per_side: pointsPerSide,
+            pred_iou_thresh: 0.92,  // 提高IoU閾值
+            stability_score_thresh: 0.98,  // 提高穩定性閾值
+            min_mask_region_area: 2000  // 增加最小面積
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.status === 'success') {
+          samMasks = data.masks;
+          selectedMaskIndices = [];
+          updateMasksList();
+          statusText.textContent = `成功生成 ${samMasks.length} 個遮罩`;
+        } else {
+          statusText.textContent = `生成分割結果失敗: ${data.error || '未知錯誤'}`;
+        }
+      } catch (error) {
+        console.error('生成遮罩時發生錯誤:', error);
+        statusText.textContent = '生成遮罩時發生網路錯誤';
+      } finally {
+        button.textContent = originalText;
+        button.disabled = false;
+      }
+    });
+    
+    // 清除分割結果
+    const clearMasksBtn = document.getElementById('clear-masks-btn');
+    if (clearMasksBtn) clearMasksBtn.addEventListener('click', function() {
+      samMasks = [];
+      selectedMaskIndices = [];
+      updateMasksList();
+      
+      const statusText = document.getElementById('sam-status-text');
+      statusText.textContent = '分割結果已清除';
+    });
+    
+    // 更新遮罩列表
+    function updateMasksList() {
+      const masksList = document.getElementById('sam-masks-list');
+      const displayMode = document.getElementById('sam-display-mode').value;
+      
+      if (samMasks.length === 0) {
+        masksList.innerHTML = '<p style="text-align: center; color: #999; font-size: 0.9em;">尚未生成分割結果</p>';
+        return;
+      }
+      
+      masksList.innerHTML = '';
+      
+      samMasks.forEach((mask, index) => {
+        const maskItem = document.createElement('div');
+        maskItem.className = 'mask-item';
+        maskItem.style.cssText = 'display: flex; align-items: center; margin-bottom: 8px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; background: white; cursor: pointer;';
+        
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = selectedMaskIndices.includes(index);
+        checkbox.style.marginRight = '8px';
+        checkbox.addEventListener('change', function() {
+          if (this.checked) {
+            if (!selectedMaskIndices.includes(index)) {
+              selectedMaskIndices.push(index);
+            }
+          } else {
+            selectedMaskIndices = selectedMaskIndices.filter(i => i !== index);
+          }
+        });
+        
+        const maskImg = document.createElement('img');
+        // 根據顯示模式選擇顯示遮罩或實際物件
+        if (displayMode === 'object' && mask.object) {
+          maskImg.src = mask.object;
+        } else {
+          maskImg.src = mask.mask;
+        }
+        maskImg.style.cssText = 'width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 8px;';
+        // 允許拖曳到畫布
+        maskImg.setAttribute('draggable', 'true');
+        maskImg.style.cursor = 'grab';
+        maskImg.addEventListener('dragstart', (e) => {
+          const url = (document.getElementById('sam-display-mode').value === 'object' && mask.object) ? mask.object : (mask.object || mask.mask);
+          if (url) e.dataTransfer.setData('text/plain', url);
+        });
+        
+        const maskInfo = document.createElement('div');
+        maskInfo.style.cssText = 'flex: 1; font-size: 0.8em;';
+        maskInfo.innerHTML = `
+          <div>${displayMode === 'object' ? '物件' : '遮罩'} ${index + 1}</div>
+          <div style="color: #666;">分數: ${mask.score.toFixed(3)}</div>
+        `;
+        
+        maskItem.appendChild(checkbox);
+        maskItem.appendChild(maskImg);
+        maskItem.appendChild(maskInfo);
+        // 點擊列表項：加入畫布並存到素材區（顯示模式為物件時優先用 object）
+        maskItem.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          // 避免勾選框點擊觸發加入畫布
+          if (e.target && e.target.tagName === 'INPUT') return;
+          const url = (document.getElementById('sam-display-mode').value === 'object' && mask.object) ? mask.object : (mask.object || mask.mask);
+          if (!url) return;
+          if (window.addImageToStage) {
+            window.addImageToStage(url, false);
+          }
+          if (window.materialAssets && !window.materialAssets.includes(url)) {
+            window.materialAssets.push(url);
+            if (typeof refreshAssetsList === 'function') refreshAssetsList();
+          }
+        });
+        // 滑入高亮，滑出清除
+        maskItem.addEventListener('mouseenter', () => {
+          const displayNow = document.getElementById('sam-display-mode').value;
+          const url = (displayNow === 'object' && mask.object) ? mask.object : (mask.object || mask.mask);
+          if (url && window.highlightSamObject) window.highlightSamObject(url);
+        });
+        maskItem.addEventListener('mouseleave', () => {
+          if (window.clearSamHighlights) window.clearSamHighlights();
+        });
+        masksList.appendChild(maskItem);
+      });
+    }
+    
+    // 裁切選中遮罩
+    const cropSelectedBtn = document.getElementById('crop-selected-mask-btn');
+    if (cropSelectedBtn) cropSelectedBtn.addEventListener('click', async function() {
+      if (selectedMaskIndices.length !== 1) {
+        alert('請選擇一個遮罩進行裁切');
+        return;
+      }
+      
+      const maskIndex = selectedMaskIndices[0];
+      const statusText = document.getElementById('sam-status-text');
+      statusText.textContent = '正在裁切遮罩...';
+      
+      try {
+        const response = await fetch('/segment_anything/crop_selected_mask', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            mask_index: maskIndex
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.status === 'success') {
+          // 將裁切後的圖片加入素材區
+          window.materialAssets.push(data.cropped_image);
+          refreshAssetsList();
+          statusText.textContent = '物件裁切成功並加入素材區';
+        } else {
+          statusText.textContent = `裁切物件失敗: ${data.error || '未知錯誤'}`;
+        }
+      } catch (error) {
+        console.error('裁切遮罩時發生錯誤:', error);
+        statusText.textContent = '裁切遮罩時發生網路錯誤';
+      }
+    });
+    
+    // 合併選中遮罩
+    const combineMasksBtn_2 = document.getElementById('combine-masks-btn');
+    if (combineMasksBtn_2) combineMasksBtn_2.addEventListener('click', async function() {
+      // 檢查是否在SAM分割模式
+      if (samCurrentImage && samMasks.length > 0) {
+        // SAM分割模式
+        if (selectedMaskIndices.length < 2) {
+          alert('請至少選擇2個遮罩進行合併');
+          return;
+        }
+        
+        const statusText = document.getElementById('sam-status-text');
+        statusText.textContent = '正在合併遮罩...';
+        
+        try {
+          const response = await fetch('/segment_anything/combine_masks', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              mask_indices: selectedMaskIndices
+            })
+          });
+          
+          const data = await response.json();
+          
+          if (response.ok && data.status === 'success') {
+            // 將合併後的圖片加入素材區
+            window.materialAssets.push(data.combined_mask);
+            refreshAssetsList();
+            statusText.textContent = '物件合併成功並加入素材區';
+          } else {
+            statusText.textContent = `合併物件失敗: ${data.error || '未知錯誤'}`;
+          }
+        } catch (error) {
+          console.error('合併遮罩時發生錯誤:', error);
+          statusText.textContent = '合併遮罩時發生網路錯誤';
+        }
+      } else {
+        // objectGen模式
+        if (selectedMasks.length < 2) {
+          alert('請至少選擇 2 個遮罩進行合併');
+          return;
+        }
+        
+        try {
+          const response = await fetch('/objectGen/combine_masks', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              selected: selectedMasks
+            })
+          });
+          
+          const data = await response.json();
+          
+          if (response.ok && data.status === 'success') {
+            // 將合併後的遮罩加入素材區
+            window.materialAssets.push(data.image_data);
+            refreshAssetsList();
+            alert('遮罩合併成功並加入素材區');
+          } else {
+            alert('合併失敗: ' + (data.error || '未知錯誤'));
+          }
+        } catch (error) {
+          console.error('合併遮罩時發生錯誤:', error);
+          alert('合併遮罩時發生網路錯誤');
+        }
+      }
+    });
+  </script>
+  <script src="{{ url_for('static', filename='js/image_editor.js') }}?v=20250909a"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        window.inpaintEditor = new ImageInpaintEditor({
+          applyLamaUrl: '/lama/inpaint_mask'
+        });
+        const canvasImage = (function getCanvasImage() {
+          try {
+            if (window.stage && window.stage.toDataURL) {
+              return window.stage.toDataURL();
+            }
+            const konvaCanvas = document.querySelector('.konvajs-content canvas');
+            if (konvaCanvas) return konvaCanvas.toDataURL('image/png');
+            const bg = document.getElementById('editorCanvas')?.style?.backgroundImage;
+            if (bg && bg !== 'none') return bg.replace(/url\(['"]?(.*?)['"]?\)/g, '$1');
+            return null;
+          } catch (e) { return null; }
+        })();
+        if (canvasImage) {
+          window.inpaintEditor.loadImage(canvasImage).catch(()=>{});
+        }
+      } catch (e) {
+        console.error('初始化 Inpaint 編輯器失敗', e);
+      }
+    });
+
+    // 圖片生成文字（作為提示詞，直接填入輸入描述）
+    (function initImageToTextSuggestion(){
+      const btn = document.getElementById('prompt-image-btn');
+      const input = document.getElementById('prompt-image-upload');
+      const status = document.getElementById('prompt-image-status');
+      const textarea = document.getElementById('ai-generate-textarea');
+      if (!btn || !input || !status || !textarea) return;
+      btn.onclick = () => input.click();
+      input.onchange = async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          status.textContent = '請選擇圖片檔';
+          status.style.color = '#d00';
+          return;
+        }
+        status.textContent = '分析圖片中...';
+        status.style.color = '#666';
+        try {
+          const form = new FormData();
+          form.append('image', file);
+          form.append('max_length', '40');
+          form.append('translate_zh', 'true');
+          const resp = await fetch('/image_processor/caption', { method: 'POST', body: form });
+          const data = await resp.json();
+          if (!resp.ok || data.error) {
+            status.textContent = data.error || '分析失敗'; status.style.color = '#d00'; return;
+          }
+          const promptText = data.prompt_filled || data.prompt_zh || data.prompt || data.caption_zh || data.caption || '';
+          if (promptText) {
+            textarea.value = promptText;
+            status.textContent = '已從圖片填入描述';
+            status.style.color = '#1a73e8';
+          } else {
+            status.textContent = '未取得描述結果';
+            status.style.color = '#d00';
+          }
+        } catch(err) {
+          console.error(err);
+          status.textContent = '分析失敗'; status.style.color = '#d00';
+        } finally {
+          input.value = '';
+        }
+      };
+    })();
+  </script>
+</html>
